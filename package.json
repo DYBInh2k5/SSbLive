@@ -1,0 +1,51 @@
+{
+  "name": "ssblive",
+  "version": "1.0.0",
+  "description": "SSbLive - Mạng xã hội hiện đại với tone màu hồng",
+  "main": "index.js",
+  "scripts": {
+    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:backend": "cd backend && npm run dev",
+    "dev:frontend": "cd frontend && npm run dev",
+    "build": "npm run build:frontend && npm run build:backend",
+    "build:frontend": "cd frontend && npm run build",
+    "build:backend": "cd backend && npm run build",
+    "start": "npm run start:backend",
+    "start:backend": "cd backend && npm start",
+    "start:frontend": "cd frontend && npm start",
+    "install:all": "npm install && cd frontend && npm install && cd ../backend && npm install",
+    "test": "npm run test:backend && npm run test:frontend",
+    "test:backend": "cd backend && npm test",
+    "test:frontend": "cd frontend && npm test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/DYBInh2k5/SSbLive.git"
+  },
+  "keywords": [
+    "social-media",
+    "react",
+    "nodejs",
+    "nextjs",
+    "postgresql",
+    "socket.io",
+    "tailwindcss",
+    "pink-theme"
+  ],
+  "author": {
+    "name": "Duy Binh",
+    "email": "binh.vd01500@sinhvien.hoasen.edu.vn"
+  },
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/DYBInh2k5/SSbLive/issues"
+  },
+  "homepage": "https://github.com/DYBInh2k5/SSbLive#readme",
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=8.0.0"
+  }
+}

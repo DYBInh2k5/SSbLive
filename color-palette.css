@@ -1,0 +1,213 @@
+/* SSbLive Color Palette - Pink Theme */
+
+:root {
+  /* Primary Pink Colors */
+  --primary-pink: #E91E63;        /* Material Pink 500 - Main brand color */
+  --primary-pink-light: #F8BBD9;  /* Light pink for backgrounds */
+  --primary-pink-dark: #AD1457;   /* Material Pink 700 - Dark variant */
+  --accent-pink: #FF4081;         /* Material Pink A200 - Accent color */
+  
+  /* Pink Variations */
+  --pink-50: #FCE4EC;             /* Very light pink */
+  --pink-100: #F8BBD9;            /* Light pink */
+  --pink-200: #F48FB1;            /* Medium light pink */
+  --pink-300: #F06292;            /* Medium pink */
+  --pink-400: #EC407A;            /* Medium dark pink */
+  --pink-500: #E91E63;            /* Primary pink */
+  --pink-600: #D81B60;            /* Darker pink */
+  --pink-700: #C2185B;            /* Dark pink */
+  --pink-800: #AD1457;            /* Very dark pink */
+  --pink-900: #880E4F;            /* Darkest pink */
+  
+  /* Neutral Colors */
+  --white: #FFFFFF;
+  --gray-50: #FAFAFA;
+  --gray-100: #F5F5F5;
+  --gray-200: #EEEEEE;
+  --gray-300: #E0E0E0;
+  --gray-400: #BDBDBD;
+  --gray-500: #9E9E9E;
+  --gray-600: #757575;
+  --gray-700: #616161;
+  --gray-800: #424242;
+  --gray-900: #212121;
+  
+  /* Status Colors */
+  --success: #4CAF50;             /* Green for success */
+  --warning: #FF9800;             /* Orange for warnings */
+  --error: #F44336;               /* Red for errors */
+  --info: #2196F3;                /* Blue for info */
+  
+  /* Gradients */
+  --gradient-primary: linear-gradient(135deg, #E91E63 0%, #FF4081 100%);
+  --gradient-soft: linear-gradient(135deg, #F8BBD9 0%, #E1BEE7 100%);
+  --gradient-dark: linear-gradient(135deg, #AD1457 0%, #E91E63 100%);
+  --gradient-sunset: linear-gradient(135deg, #FF4081 0%, #FF6EC7 50%, #FFB74D 100%);
+  
+  /* Shadows */
+  --shadow-pink: 0 4px 20px rgba(233, 30, 99, 0.3);
+  --shadow-soft: 0 2px 10px rgba(233, 30, 99, 0.1);
+  --shadow-medium: 0 4px 15px rgba(0, 0, 0, 0.1);
+  --shadow-large: 0 8px 30px rgba(0, 0, 0, 0.15);
+}
+
+/* Usage Examples */
+
+/* Primary Button */
+.btn-primary {
+  background: var(--primary-pink);
+  color: var(--white);
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  box-shadow: var(--shadow-pink);
+  transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+  background: var(--primary-pink-dark);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 25px rgba(233, 30, 99, 0.4);
+}
+
+/* Gradient Button */
+.btn-gradient {
+  background: var(--gradient-primary);
+  color: var(--white);
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  box-shadow: var(--shadow-pink);
+}
+
+/* Card with Pink Theme */
+.card-pink {
+  background: var(--white);
+  border: 1px solid var(--pink-100);
+  border-radius: 12px;
+  box-shadow: var(--shadow-soft);
+  padding: 20px;
+}
+
+/* Navigation Bar */
+.navbar-pink {
+  background: var(--gradient-primary);
+  color: var(--white);
+  box-shadow: var(--shadow-medium);
+}
+
+/* Input Fields */
+.input-pink {
+  border: 2px solid var(--pink-200);
+  border-radius: 8px;
+  padding: 12px 16px;
+  transition: border-color 0.3s ease;
+}
+
+.input-pink:focus {
+  border-color: var(--primary-pink);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(233, 30, 99, 0.1);
+}
+
+/* Background Variations */
+.bg-pink-gradient {
+  background: var(--gradient-primary);
+}
+
+.bg-pink-soft {
+  background: var(--gradient-soft);
+}
+
+.bg-pink-light {
+  background: var(--pink-50);
+}
+
+/* Text Colors */
+.text-pink {
+  color: var(--primary-pink);
+}
+
+.text-pink-dark {
+  color: var(--primary-pink-dark);
+}
+
+.text-pink-light {
+  color: var(--pink-300);
+}
+
+/* Hover Effects */
+.hover-pink:hover {
+  background-color: var(--pink-50);
+  color: var(--primary-pink);
+}
+
+/* Loading Spinner */
+.spinner-pink {
+  border: 3px solid var(--pink-100);
+  border-top: 3px solid var(--primary-pink);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Notification Badge */
+.badge-pink {
+  background: var(--accent-pink);
+  color: var(--white);
+  border-radius: 50%;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+/* Progress Bar */
+.progress-pink {
+  background: var(--pink-100);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.progress-pink-fill {
+  background: var(--gradient-primary);
+  height: 8px;
+  border-radius: 10px;
+  transition: width 0.3s ease;
+}
+
+/* Social Media Specific */
+.post-card {
+  background: var(--white);
+  border-radius: 12px;
+  box-shadow: var(--shadow-soft);
+  border: 1px solid var(--pink-50);
+  margin-bottom: 20px;
+}
+
+.like-button {
+  color: var(--gray-500);
+  transition: color 0.3s ease;
+}
+
+.like-button.liked {
+  color: var(--primary-pink);
+}
+
+.profile-avatar {
+  border: 3px solid var(--primary-pink);
+  border-radius: 50%;
+}
+
+/* Dark Mode Support */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-primary: var(--gray-900);
+    --bg-secondary: var(--gray-800);
+    --text-primary: var(--white);
+    --text-secondary: var(--gray-300);
+  }
+}
