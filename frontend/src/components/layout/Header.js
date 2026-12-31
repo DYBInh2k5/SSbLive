@@ -1,19 +1,19 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { motion } from 'framer-motion';
-import { 
-  FiHeart, 
-  FiSearch, 
-  FiHome, 
-  FiUsers, 
-  FiMessageCircle, 
-  FiUser,
-  FiMenu,
-  FiSettings,
-  FiLogOut
-} from 'react-icons/fi';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  Heart,
+  Search,
+  MessageCircle,
+  Bell,
+  User,
+  Settings,
+  LogOut,
+  Menu,
+  ChevronDown,
+} from 'lucide-react';
 import { logoutUser } from '../../store/slices/authSlice';
 import { toggleSidebar } from '../../store/slices/uiSlice';
 import NotificationDropdown from '../notifications/NotificationDropdown';
@@ -21,174 +21,172 @@ import NotificationDropdown from '../notifications/NotificationDropdown';
 const Header = () => {
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.auth);
+  const { unreadCount } = useSelector((state) => state.notifications);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const menuRef = useRef(null);
+
+  // Close menu on outside click
+  useEffect(() => {
+    const handler = (e) => {
+      if (menuRef.current && !menuRef.current.contains(e.target)) {
+        setShowProfileMenu(false);
+      }
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, []);
 
   const handleLogout = () => {
     dispatch(logoutUser());
     setShowProfileMenu(false);
   };
 
-  const handleSearch = (e) => {
-    e.preventDefault();
-    if (searchQuery.trim()) {
-      // TODO: Implement search functionality
-      console.log('Searching for:', searchQuery);
-    }
-  };
+  const avatarSrc = user?.avatarUrl || `https://i.pravatar.cc/150?img=10`;
+  const initials = user ? `${user.firstName?.[0] ?? ''}${user.lastName?.[0] ?? ''}`.toUpperCase() : 'U';
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200 shadow-sm">
-      <div className="max-w-7xl mx-auto px-4">
-        <div className="flex items-center justify-between h-16">
-          {/* Left Section */}
-          <div className="flex items-center space-x-4">
-            {/* Mobile Menu Button */}
+    <header className="fixed top-0 inset-x-0 z-50 h-16 backdrop-blur-glass border-b border-gray-200/70 flex items-center">
+      <div className="max-w-7xl mx-auto w-full px-4 flex items-center justify-between gap-4">
+
+        {/* ── Left: logo + mobile menu ── */}
+        <div className="flex items-center gap-3 flex-shrink-0">
+          <button
+            onClick={() => dispatch(toggleSidebar())}
+            className="lg:hidden btn-icon"
+            aria-label="Mở menu"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-xl flex items-center justify-center"
+                 style={{ background: 'linear-gradient(135deg,#E91E63,#FF4081)' }}>
+              <Heart className="w-4 h-4 text-white fill-white" />
+            </div>
+            <span className="text-xl font-bold text-gradient-primary hidden sm:block select-none">SSbLive</span>
+          </div>
+        </div>
+
+        {/* ── Center: search ── */}
+        <form
+          onSubmit={(e) => { e.preventDefault(); }}
+          className="flex-1 max-w-sm"
+        >
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Tìm kiếm..."
+              className="input-search w-full pl-9 py-2 text-sm"
+            />
+          </div>
+        </form>
+
+        {/* ── Right: actions + profile ── */}
+        <div className="flex items-center gap-1">
+          {/* Messages */}
+          <button className="btn-icon relative hidden md:flex" aria-label="Tin nhắn">
+            <MessageCircle className="w-5 h-5" />
+          </button>
+
+          {/* Notifications */}
+          <NotificationDropdown />
+
+          {/* Profile dropdown */}
+          <div className="relative ml-1" ref={menuRef}>
             <button
-              onClick={() => dispatch(toggleSidebar())}
-              className="lg:hidden btn-icon"
+              onClick={() => setShowProfileMenu((v) => !v)}
+              className="flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-xl hover:bg-gray-100 transition-colors"
             >
-              <FiMenu className="w-6 h-6" />
+              <div className="relative w-8 h-8 rounded-full overflow-hidden border-2 border-pink-200 flex-shrink-0">
+                <img
+                  src={avatarSrc}
+                  alt={initials}
+                  className="w-full h-full object-cover"
+                  onError={(e) => { e.target.style.display = 'none'; }}
+                />
+                <div className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white"
+                     style={{ background: 'linear-gradient(135deg,#E91E63,#FF4081)' }}>
+                  {initials}
+                </div>
+              </div>
+              <span className="hidden sm:block text-sm font-medium text-gray-700 max-w-[80px] truncate">
+                {user?.firstName ?? 'Bạn'}
+              </span>
+              <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${showProfileMenu ? 'rotate-180' : ''}`} />
             </button>
 
-            {/* Logo */}
-            <div className="flex items-center space-x-2">
-              <div className="w-8 h-8 bg-gradient-primary rounded-lg flex items-center justify-center">
-                <FiHeart className="w-5 h-5 text-white" />
-              </div>
-              <span className="text-xl font-bold text-gradient-primary hidden sm:block">
-                SSbLive
-              </span>
-            </div>
-          </div>
-
-          {/* Center Section - Search */}
-          <div className="flex-1 max-w-md mx-4">
-            <form onSubmit={handleSearch} className="relative">
-              <FiSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Tìm kiếm bạn bè, nhóm, bài viết..."
-                className="input-search w-full"
-              />
-            </form>
-          </div>
-
-          {/* Right Section */}
-          <div className="flex items-center space-x-2">
-            {/* Navigation Icons */}
-            <nav className="hidden md:flex items-center space-x-1">
-              <button className="btn-icon">
-                <FiHome className="w-6 h-6" />
-              </button>
-              <button className="btn-icon">
-                <FiUsers className="w-6 h-6" />
-              </button>
-              <button className="btn-icon relative">
-                <FiMessageCircle className="w-6 h-6" />
-                <span className="absolute -top-1 -right-1 w-3 h-3 bg-pink-500 rounded-full"></span>
-              </button>
-              
-              <NotificationDropdown />
-            </nav>
-
-            {/* Profile Menu */}
-            <div className="relative">
-              <button
-                onClick={() => setShowProfileMenu(!showProfileMenu)}
-                className="flex items-center space-x-2 p-2 rounded-lg hover:bg-gray-100 transition-colors"
-              >
-                <img
-                  src={user?.avatarUrl || '/default-avatar.png'}
-                  alt={user?.firstName || 'User'}
-                  className="w-8 h-8 rounded-full object-cover"
-                />
-                <span className="hidden sm:block text-sm font-medium text-gray-700">
-                  {user?.firstName}
-                </span>
-              </button>
-
-              {/* Profile Dropdown */}
+            <AnimatePresence>
               {showProfileMenu && (
                 <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 10 }}
-                  className="absolute right-0 mt-2 w-64 bg-white rounded-xl shadow-lg border border-gray-200 py-2"
+                  initial={{ opacity: 0, y: 8, scale: 0.97 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 8, scale: 0.97 }}
+                  transition={{ duration: 0.15 }}
+                  className="absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-gray-100 py-2 overflow-hidden"
                 >
-                  {/* User Info */}
+                  {/* User info */}
                   <div className="px-4 py-3 border-b border-gray-100">
-                    <div className="flex items-center space-x-3">
-                      <img
-                        src={user?.avatarUrl || '/default-avatar.png'}
-                        alt={user?.firstName || 'User'}
-                        className="w-12 h-12 rounded-full object-cover"
-                      />
-                      <div>
-                        <p className="font-semibold text-gray-900">
+                    <div className="flex items-center gap-3">
+                      <div className="relative w-11 h-11 rounded-full overflow-hidden border-2 border-pink-200 flex-shrink-0">
+                        <img src={avatarSrc} alt={initials} className="w-full h-full object-cover" />
+                        <div className="absolute inset-0 flex items-center justify-center text-sm font-bold text-white"
+                             style={{ background: 'linear-gradient(135deg,#E91E63,#FF4081)' }}>
+                          {initials}
+                        </div>
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-semibold text-gray-900 truncate">
                           {user?.firstName} {user?.lastName}
                         </p>
-                        <p className="text-sm text-gray-500">@{user?.username}</p>
+                        <p className="text-sm text-gray-400 truncate">@{user?.username}</p>
                       </div>
                     </div>
                   </div>
 
-                  {/* Menu Items */}
-                  <div className="py-2">
-                    <button className="w-full flex items-center space-x-3 px-4 py-2 text-gray-700 hover:bg-gray-50 transition-colors">
-                      <FiUser className="w-5 h-5" />
-                      <span>Trang cá nhân</span>
+                  {/* Menu items */}
+                  <div className="py-1.5">
+                    <button className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors">
+                      <User className="w-4 h-4 text-gray-400" />
+                      Trang cá nhân
                     </button>
-                    <button className="w-full flex items-center space-x-3 px-4 py-2 text-gray-700 hover:bg-gray-50 transition-colors">
-                      <FiSettings className="w-5 h-5" />
-                      <span>Cài đặt</span>
+                    <button className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors">
+                      <Settings className="w-4 h-4 text-gray-400" />
+                      Cài đặt
                     </button>
                   </div>
 
-                  <div className="border-t border-gray-100 pt-2">
+                  <div className="border-t border-gray-100 pt-1.5">
                     <button
                       onClick={handleLogout}
-                      className="w-full flex items-center space-x-3 px-4 py-2 text-red-600 hover:bg-red-50 transition-colors"
+                      className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors"
                     >
-                      <FiLogOut className="w-5 h-5" />
-                      <span>Đăng xuất</span>
+                      <LogOut className="w-4 h-4" />
+                      Đăng xuất
                     </button>
                   </div>
                 </motion.div>
               )}
-            </div>
+            </AnimatePresence>
           </div>
         </div>
       </div>
 
-      {/* Mobile Navigation */}
-      <div className="md:hidden border-t border-gray-200 bg-white">
-        <div className="flex items-center justify-around py-2">
-          <button className="btn-icon">
-            <FiHome className="w-6 h-6" />
-          </button>
-          <button className="btn-icon">
-            <FiUsers className="w-6 h-6" />
-          </button>
-          <button className="btn-icon relative">
-            <FiMessageCircle className="w-6 h-6" />
-            <span className="absolute -top-1 -right-1 w-3 h-3 bg-pink-500 rounded-full"></span>
-          </button>
-          <div className="flex justify-center">
-            <NotificationDropdown />
-          </div>
-        </div>
+      {/* Mobile bottom nav */}
+      <div className="md:hidden fixed bottom-0 inset-x-0 z-50 bg-white border-t border-gray-200 flex items-center justify-around py-2 px-4">
+        <button className="btn-icon">
+          <Heart className="w-5 h-5" />
+        </button>
+        <button className="btn-icon">
+          <MessageCircle className="w-5 h-5" />
+        </button>
+        <NotificationDropdown />
+        <button className="btn-icon">
+          <User className="w-5 h-5" />
+        </button>
       </div>
-
-      {/* Overlay for mobile menu */}
-      {showProfileMenu && (
-        <div
-          className="fixed inset-0 bg-black bg-opacity-25 z-40"
-          onClick={() => setShowProfileMenu(false)}
-        />
-      )}
     </header>
   );
 };

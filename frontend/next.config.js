@@ -8,6 +8,7 @@ const nextConfig = {
       { protocol: 'https', hostname: 'images.unsplash.com' },
       { protocol: 'https', hostname: '**.railway.app' },
       { protocol: 'http',  hostname: 'localhost' },
+      { protocol: 'https', hostname: 'i.pravatar.cc' },
     ],
   },
   // Không proxy /api ở production — frontend gọi thẳng NEXT_PUBLIC_API_URL
