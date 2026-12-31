@@ -3,6 +3,10 @@
  * Socket.io không hoạt động ở đây — real-time features sẽ dùng polling.
  */
 
+// Explicit require để Vercel bundler không tree-shake pg
+require('pg');
+require('pg-hstore');
+
 const { initDatabase } = require('../src/config/database');
 const createApp = require('../src/app');
 require('dotenv').config();
