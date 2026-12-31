@@ -2,7 +2,7 @@ const express = require('express');
 const { query, validationResult } = require('express-validator');
 const { auth } = require('../middleware/auth');
 const Notification = require('../models/Notification');
-const { io } = require('../../server');
+const { safeEmit } = require('../config/socket');
 
 const router = express.Router();
 
@@ -99,9 +99,7 @@ router.put('/:id/read', auth, async (req, res) => {
     await notification.markAsRead();
 
     // Emit real-time update
-    io.to(`user_${req.userId}`).emit('notification_read', {
-      notificationId: id
-    });
+    safeEmit(`user_${req.userId}`, 'notification_read', { notificationId: id });
 
     res.json({
       success: true,
@@ -138,9 +136,7 @@ router.put('/read-all', auth, [
     await Notification.markAllAsRead(req.userId, type);
 
     // Emit real-time update
-    io.to(`user_${req.userId}`).emit('notifications_read_all', {
-      type
-    });
+    safeEmit(`user_${req.userId}`, 'notifications_read_all', { type });
 
     res.json({
       success: true,
@@ -180,9 +176,7 @@ router.delete('/:id', auth, async (req, res) => {
     await notification.destroy();
 
     // Emit real-time update
-    io.to(`user_${req.userId}`).emit('notification_deleted', {
-      notificationId: id
-    });
+    safeEmit(`user_${req.userId}`, 'notification_deleted', { notificationId: id });
 
     res.json({
       success: true,
@@ -224,9 +218,7 @@ router.delete('/', auth, [
     await Notification.destroy({ where });
 
     // Emit real-time update
-    io.to(`user_${req.userId}`).emit('notifications_cleared', {
-      type
-    });
+    safeEmit(`user_${req.userId}`, 'notifications_cleared', { type });
 
     res.json({
       success: true,
