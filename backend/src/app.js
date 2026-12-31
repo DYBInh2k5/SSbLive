@@ -14,6 +14,9 @@ const rateLimit = require('express-rate-limit');
 const createApp = () => {
   const app = express();
 
+  // Trust Vercel/proxy X-Forwarded-For headers
+  app.set('trust proxy', 1);
+
   // Security & utilities
   app.use(helmet());
   app.use(compression());

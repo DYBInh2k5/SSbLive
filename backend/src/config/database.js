@@ -63,12 +63,13 @@ const initDatabase = async () => {
   try {
     await testConnection();
 
-    // Load all models để Sequelize biết associations
+    // Load all models và associations
     require('../models/User');
     require('../models/Post');
     require('../models/Comment');
     require('../models/Like');
     require('../models/Notification');
+    require('../models/associations'); // ← phải sau khi load models
 
     // Production: chỉ tạo bảng nếu chưa có, không alter, không crash nếu index tồn tại
     // Development: alter:true để tự update schema

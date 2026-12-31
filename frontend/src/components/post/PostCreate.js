@@ -3,8 +3,9 @@
 import { useState, useRef, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Image, Video, Smile, MapPin, X, Loader2 } from 'lucide-react';
+import { Image, Video, Smile, MapPin, X, Loader2, Upload } from 'lucide-react';
 import { createPost } from '../../store/slices/postsSlice';
+import api from '../../services/api';
 import { toast } from 'react-hot-toast';
 
 const PostCreate = () => {
@@ -15,52 +16,133 @@ const PostCreate = () => {
   const [expanded, setExpanded] = useState(false);
   const [content, setContent] = useState('');
   const [privacy, setPrivacy] = useState('public');
-  const [previewImages, setPreviewImages] = useState([]);
+  const [mediaFiles, setMediaFiles] = useState([]); // { file, preview, uploading, url, error }
   const fileRef = useRef(null);
 
   const avatarSrc = user?.avatarUrl || `https://i.pravatar.cc/150?img=10`;
   const initials = user ? `${user.firstName?.[0] ?? ''}${user.lastName?.[0] ?? ''}`.toUpperCase() : 'U';
   const firstName = user?.firstName ?? 'bạn';
 
-  const handleImagePick = (e) => {
-    const files = Array.from(e.target.files);
-    const urls = files.map((f) => URL.createObjectURL(f));
-    setPreviewImages((prev) => [...prev, ...urls]);
+  // Upload một file lên Cloudinary qua backend
+  const uploadFile = async (file, index) => {
+    const formData = new FormData();
+    formData.append('media', file);
+
+    try {
+      setMediaFiles((prev) =>
+        prev.map((m, i) => i === index ? { ...m, uploading: true, error: null } : m)
+      );
+
+      const res = await api.post('/upload/post-media', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+        onUploadProgress: (e) => {
+          const pct = Math.round((e.loaded * 100) / e.total);
+          setMediaFiles((prev) =>
+            prev.map((m, i) => i === index ? { ...m, progress: pct } : m)
+          );
+        },
+      });
+
+      const uploadedUrl = res.data?.files?.[0]?.url || res.data?.file?.url;
+
+      setMediaFiles((prev) =>
+        prev.map((m, i) => i === index ? { ...m, uploading: false, url: uploadedUrl, progress: 100 } : m)
+      );
+
+      return uploadedUrl;
+    } catch (err) {
+      setMediaFiles((prev) =>
+        prev.map((m, i) => i === index ? { ...m, uploading: false, error: 'Upload thất bại' } : m)
+      );
+      return null;
+    }
   };
 
-  const removeImage = (idx) => {
-    setPreviewImages((prev) => prev.filter((_, i) => i !== idx));
+  const handleImagePick = async (e) => {
+    const files = Array.from(e.target.files);
+    if (!files.length) return;
+
+    const newEntries = files.map((file) => ({
+      file,
+      preview: URL.createObjectURL(file),
+      uploading: false,
+      url: null,
+      progress: 0,
+      error: null,
+    }));
+
+    setMediaFiles((prev) => {
+      const updated = [...prev, ...newEntries];
+      // Trigger uploads for new entries
+      newEntries.forEach((_, i) => {
+        const idx = prev.length + i;
+        uploadFile(files[i], idx);
+      });
+      return updated;
+    });
+
+    // Reset input so same file can be picked again
+    e.target.value = '';
+  };
+
+  const removeMedia = (idx) => {
+    setMediaFiles((prev) => {
+      const item = prev[idx];
+      if (item?.preview) URL.revokeObjectURL(item.preview);
+      return prev.filter((_, i) => i !== idx);
+    });
   };
 
   const handleSubmit = useCallback(async (e) => {
     e.preventDefault();
-    if (!content.trim()) {
-      toast.error('Vui lòng nhập nội dung bài viết');
+    if (!content.trim() && mediaFiles.length === 0) {
+      toast.error('Vui lòng nhập nội dung hoặc chọn ảnh');
       return;
     }
+
+    const stillUploading = mediaFiles.some((m) => m.uploading);
+    if (stillUploading) {
+      toast.error('Đang upload ảnh, vui lòng chờ...');
+      return;
+    }
+
+    const failedUploads = mediaFiles.filter((m) => m.error || (!m.url && !m.uploading));
+    if (failedUploads.length > 0) {
+      toast.error('Một số ảnh upload thất bại, vui lòng xóa và thử lại');
+      return;
+    }
+
+    const mediaUrls = mediaFiles.map((m) => m.url).filter(Boolean);
+    const postType = mediaUrls.length > 0 ? 'image' : 'text';
+
     try {
       await dispatch(createPost({
         content: content.trim(),
         privacy,
-        postType: 'text',
+        postType,
+        mediaUrls,
       })).unwrap();
       setContent('');
-      setPreviewImages([]);
+      setMediaFiles([]);
       setExpanded(false);
     } catch {
       // handled in slice
     }
-  }, [dispatch, content, privacy]);
+  }, [dispatch, content, privacy, mediaFiles]);
 
   const cancel = () => {
+    mediaFiles.forEach((m) => { if (m.preview) URL.revokeObjectURL(m.preview); });
     setContent('');
-    setPreviewImages([]);
+    setMediaFiles([]);
     setExpanded(false);
   };
 
+  const isSubmittable = (content.trim() || mediaFiles.length > 0) &&
+    !mediaFiles.some((m) => m.uploading) && !creating;
+
   return (
     <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
-      {/* Top row: avatar + input trigger */}
+      {/* Top row */}
       <div className="flex items-center gap-3">
         <div className="relative w-10 h-10 rounded-full overflow-hidden border-2 border-pink-100 flex-shrink-0">
           <img src={avatarSrc} alt={initials} className="w-full h-full object-cover" />
@@ -88,7 +170,6 @@ const PostCreate = () => {
             className="mt-4 overflow-hidden"
           >
             <form onSubmit={handleSubmit}>
-              {/* Textarea */}
               <textarea
                 autoFocus
                 value={content}
@@ -98,15 +179,38 @@ const PostCreate = () => {
                 className="w-full resize-none outline-none text-gray-800 text-base placeholder-gray-400 leading-relaxed"
               />
 
-              {/* Image previews */}
-              {previewImages.length > 0 && (
+              {/* Media previews */}
+              {mediaFiles.length > 0 && (
                 <div className="flex flex-wrap gap-2 mt-3">
-                  {previewImages.map((src, i) => (
-                    <div key={i} className="relative w-24 h-24 rounded-xl overflow-hidden border border-gray-200">
-                      <img src={src} alt="" className="w-full h-full object-cover" />
+                  {mediaFiles.map((m, i) => (
+                    <div key={i} className="relative w-24 h-24 rounded-xl overflow-hidden border border-gray-200 bg-gray-50">
+                      <img src={m.preview} alt="" className="w-full h-full object-cover" />
+
+                      {/* Upload progress overlay */}
+                      {m.uploading && (
+                        <div className="absolute inset-0 bg-black/40 flex flex-col items-center justify-center gap-1">
+                          <Loader2 className="w-5 h-5 text-white animate-spin" />
+                          <span className="text-white text-xs font-medium">{m.progress}%</span>
+                        </div>
+                      )}
+
+                      {/* Success indicator */}
+                      {m.url && !m.uploading && (
+                        <div className="absolute bottom-1 left-1 bg-green-500 rounded-full w-4 h-4 flex items-center justify-center">
+                          <span className="text-white text-[9px] font-bold">✓</span>
+                        </div>
+                      )}
+
+                      {/* Error indicator */}
+                      {m.error && (
+                        <div className="absolute inset-0 bg-red-500/60 flex items-center justify-center">
+                          <span className="text-white text-xs font-medium text-center px-1">Lỗi</span>
+                        </div>
+                      )}
+
                       <button
                         type="button"
-                        onClick={() => removeImage(i)}
+                        onClick={() => removeMedia(i)}
                         className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/60 flex items-center justify-center text-white hover:bg-black/80 transition-colors"
                       >
                         <X className="w-3 h-3" />
@@ -119,7 +223,14 @@ const PostCreate = () => {
               {/* Toolbar */}
               <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-100">
                 <div className="flex items-center gap-1">
-                  <input ref={fileRef} type="file" accept="image/*,video/*" multiple hidden onChange={handleImagePick} />
+                  <input
+                    ref={fileRef}
+                    type="file"
+                    accept="image/*,video/*"
+                    multiple
+                    hidden
+                    onChange={handleImagePick}
+                  />
                   <button
                     type="button"
                     onClick={() => fileRef.current?.click()}
@@ -128,17 +239,13 @@ const PostCreate = () => {
                     <Image className="w-4 h-4" />
                     <span className="hidden sm:inline">Ảnh/Video</span>
                   </button>
-                  <button
-                    type="button"
-                    className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-yellow-500 hover:bg-yellow-50 px-3 py-2 rounded-xl transition-colors"
-                  >
+                  <button type="button"
+                    className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-yellow-500 hover:bg-yellow-50 px-3 py-2 rounded-xl transition-colors">
                     <Smile className="w-4 h-4" />
                     <span className="hidden sm:inline">Cảm xúc</span>
                   </button>
-                  <button
-                    type="button"
-                    className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-blue-500 hover:bg-blue-50 px-3 py-2 rounded-xl transition-colors"
-                  >
+                  <button type="button"
+                    className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-blue-500 hover:bg-blue-50 px-3 py-2 rounded-xl transition-colors">
                     <MapPin className="w-4 h-4" />
                     <span className="hidden sm:inline">Địa điểm</span>
                   </button>
@@ -154,22 +261,23 @@ const PostCreate = () => {
                     <option value="friends">👥 Bạn bè</option>
                     <option value="private">🔒 Riêng tư</option>
                   </select>
-                  <button
-                    type="button"
-                    onClick={cancel}
-                    className="btn-ghost text-sm py-2 px-3"
-                  >
+                  <button type="button" onClick={cancel} className="btn-ghost text-sm py-2 px-3">
                     Hủy
                   </button>
                   <button
                     type="submit"
-                    disabled={!content.trim() || creating}
+                    disabled={!isSubmittable}
                     className="btn-primary text-sm py-2 px-5 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {creating ? (
                       <span className="flex items-center gap-1.5">
                         <Loader2 className="w-4 h-4 animate-spin" />
                         Đang đăng...
+                      </span>
+                    ) : mediaFiles.some((m) => m.uploading) ? (
+                      <span className="flex items-center gap-1.5">
+                        <Upload className="w-4 h-4 animate-bounce" />
+                        Đang upload...
                       </span>
                     ) : (
                       'Đăng bài'
@@ -185,26 +293,17 @@ const PostCreate = () => {
       {/* Quick action buttons when collapsed */}
       {!expanded && (
         <div className="flex items-center justify-around mt-3 pt-3 border-t border-gray-100">
-          <button
-            onClick={() => setExpanded(true)}
-            className="flex items-center gap-2 text-sm text-gray-500 hover:text-green-600 hover:bg-green-50 px-4 py-2 rounded-xl transition-colors"
-          >
-            <Image className="w-4 h-4" />
-            <span>Ảnh/Video</span>
+          <button onClick={() => setExpanded(true)}
+            className="flex items-center gap-2 text-sm text-gray-500 hover:text-green-600 hover:bg-green-50 px-4 py-2 rounded-xl transition-colors">
+            <Image className="w-4 h-4" /><span>Ảnh/Video</span>
           </button>
-          <button
-            onClick={() => setExpanded(true)}
-            className="flex items-center gap-2 text-sm text-gray-500 hover:text-yellow-500 hover:bg-yellow-50 px-4 py-2 rounded-xl transition-colors"
-          >
-            <Smile className="w-4 h-4" />
-            <span>Cảm xúc</span>
+          <button onClick={() => setExpanded(true)}
+            className="flex items-center gap-2 text-sm text-gray-500 hover:text-yellow-500 hover:bg-yellow-50 px-4 py-2 rounded-xl transition-colors">
+            <Smile className="w-4 h-4" /><span>Cảm xúc</span>
           </button>
-          <button
-            onClick={() => setExpanded(true)}
-            className="flex items-center gap-2 text-sm text-gray-500 hover:text-blue-500 hover:bg-blue-50 px-4 py-2 rounded-xl transition-colors"
-          >
-            <MapPin className="w-4 h-4" />
-            <span>Địa điểm</span>
+          <button onClick={() => setExpanded(true)}
+            className="flex items-center gap-2 text-sm text-gray-500 hover:text-blue-500 hover:bg-blue-50 px-4 py-2 rounded-xl transition-colors">
+            <MapPin className="w-4 h-4" /><span>Địa điểm</span>
           </button>
         </div>
       )}
