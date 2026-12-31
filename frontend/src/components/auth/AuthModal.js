@@ -3,7 +3,7 @@
 import { useState, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useDispatch } from 'react-redux';
-import { FiX, FiMail, FiLock, FiUser } from 'react-icons/fi';
+import { FiX, FiMail, FiLock, FiUser, FiHeart } from 'react-icons/fi';
 import { loginUser, registerUser } from '../../store/slices/authSlice';
 import { useFormValidation } from '../../hooks/useFormValidation';
 import InputField from '../common/InputField';
@@ -168,7 +168,7 @@ const AuthModal = ({ mode, onClose, onSwitchMode }) => {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="absolute inset-0 bg-black bg-opacity-50 backdrop-blur-sm"
+          className="absolute inset-0 bg-black/60 backdrop-blur-md"
         />
         
         {/* Modal */}
@@ -176,7 +176,8 @@ const AuthModal = ({ mode, onClose, onSwitchMode }) => {
           initial={{ opacity: 0, scale: 0.9, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.9, y: 20 }}
-          className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md p-8"
+          transition={{ type: 'spring', stiffness: 320, damping: 26 }}
+          className="relative bg-white rounded-3xl shadow-2xl w-full max-w-md p-8"
         >
           {/* Close Button */}
           <button
@@ -189,9 +190,17 @@ const AuthModal = ({ mode, onClose, onSwitchMode }) => {
 
           {/* Header */}
           <div className="text-center mb-8">
-            <div className="w-16 h-16 bg-gradient-primary rounded-2xl flex items-center justify-center mx-auto mb-4">
-              <FiUser className="w-8 h-8 text-white" />
+            <div className="inline-flex items-center gap-2 mb-4">
+              <div className="w-16 h-16 bg-gradient-primary rounded-2xl flex items-center justify-center shadow-pink">
+                <FiHeart className="w-8 h-8 text-white" />
+              </div>
             </div>
+            <div className="flex items-center justify-center gap-2 mb-1">
+              <span className="text-xl font-bold text-gradient-primary">SSbLive</span>
+              <span className="w-1.5 h-1.5 rounded-full animate-pulse-soft"
+                    style={{ background: 'linear-gradient(135deg,#E91E63,#FF4081)' }} aria-hidden="true" />
+            </div>
+            <p className="text-xs text-gray-400 tracking-wide mb-4">Kết nối &amp; chia sẻ không giới hạn</p>
             <h2 className="text-2xl font-bold text-gray-900">
               {modalContent.title}
             </h2>
@@ -229,7 +238,7 @@ const AuthModal = ({ mode, onClose, onSwitchMode }) => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full btn-primary py-4 text-lg font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full btn-primary-glow py-4 text-lg rounded-xl disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loading ? (
                 <div className="flex items-center justify-center space-x-2">

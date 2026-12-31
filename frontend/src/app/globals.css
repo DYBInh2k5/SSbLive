@@ -65,7 +65,7 @@
   }
   
   .nav-link.active {
-    @apply bg-gradient-primary text-white shadow-pink;
+    @apply bg-gradient-to-r from-pink-50 to-purple-50 text-pink-600 shadow-pink-soft;
   }
   
   /* Avatar */
@@ -195,4 +195,92 @@
   .dark .input-primary {
     @apply bg-gray-800 border-gray-600 text-gray-100;
   }
+}
+
+/* ════════════════════════════════════════════════
+   Visual polish tokens (appended — do not remove above)
+   ════════════════════════════════════════════════ */
+
+/* Glassmorphism card */
+.card-glass {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 8px 32px rgba(233, 30, 99, 0.08);
+}
+
+/* Shimmer loading surface (thay animate-pulse ở skeleton) */
+.shimmer {
+  background: linear-gradient(90deg, #F5F5F5 25%, #FCE4EC 37%, #F5F5F5 63%);
+  background-size: 400% 100%;
+  animation: shimmerSlide 1.4s ease-in-out infinite;
+}
+
+@keyframes shimmerSlide {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
+
+/* Gradient headline + hồng glow nhẹ */
+.gradient-text-glow {
+  background-image: linear-gradient(90deg, #E91E63, #FF4081, #FF9EB5);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  filter: drop-shadow(0 0 14px rgba(233, 30, 99, 0.35));
+}
+
+/* Nút gradient hồng + glow lan */
+.btn-primary-glow {
+  @apply inline-flex items-center justify-center gap-2 font-semibold text-white;
+  background-image: linear-gradient(135deg, #E91E63 0%, #FF4081 100%);
+  box-shadow: 0 4px 24px rgba(233, 30, 99, 0.35);
+  transition: transform 0.2s ease-out, box-shadow 0.3s ease-out;
+}
+.btn-primary-glow:hover {
+  transform: translateY(-1px) scale(1.02);
+  box-shadow: 0 8px 34px rgba(233, 30, 99, 0.5);
+}
+.btn-primary-glow:active {
+  transform: scale(0.95);
+}
+.btn-primary-glow:disabled {
+  @apply cursor-not-allowed opacity-50;
+  transform: none;
+}
+
+/* Ring gradient quanh avatar/tile story (padding trick — tự set border-radius tại chỗ dùng) */
+.ring-story {
+  padding: 3px;
+  background-image: linear-gradient(135deg, #E91E63, #FF4081, #F48FB1);
+  box-shadow: 0 2px 12px rgba(233, 30, 99, 0.25);
+}
+
+/* Divider gradient dọc */
+.divider-gradient {
+  background-image: linear-gradient(180deg, transparent, #F48FB1, transparent);
+}
+
+/* Keyframes nhẹ */
+@keyframes floatY {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.animate-float {
+  animation: floatY 5s ease-in-out infinite;
+}
+
+@keyframes pulseSoft {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(233, 30, 99, 0.18); }
+  70% { box-shadow: 0 0 0 12px rgba(233, 30, 99, 0); }
+}
+.animate-pulse-soft {
+  animation: pulseSoft 2.6s ease-out infinite;
+}
+
+/* Viền gradient trên footer */
+.border-top-gradient {
+  border-image: linear-gradient(90deg, transparent, #E91E63, #FF4081, transparent) 1;
 }

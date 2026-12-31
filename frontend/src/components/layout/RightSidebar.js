@@ -54,11 +54,11 @@ const RightSidebar = () => {
         {loading && suggestedUsers.length === 0 ? (
           <div className="space-y-3">
             {[0, 1, 2].map((i) => (
-              <div key={i} className="flex items-center gap-3 animate-pulse">
-                <div className="w-10 h-10 rounded-full bg-gray-200 flex-shrink-0" />
+              <div key={i} className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full shimmer flex-shrink-0" />
                 <div className="flex-1 space-y-1.5">
-                  <div className="h-3 bg-gray-200 rounded w-2/3" />
-                  <div className="h-2.5 bg-gray-200 rounded w-1/3" />
+                  <div className="h-3 shimmer rounded w-2/3" />
+                  <div className="h-2.5 shimmer rounded w-1/3" />
                 </div>
               </div>
             ))}
@@ -78,10 +78,10 @@ const RightSidebar = () => {
                   initial={{ opacity: 0, x: 12 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: i * 0.08 }}
-                  className="flex items-center justify-between gap-3"
+                  className="flex items-center justify-between gap-3 rounded-xl p-2 -mx-2 hover:bg-pink-50/70 transition-colors group"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="relative w-10 h-10 rounded-full overflow-hidden border border-pink-100 flex-shrink-0">
+                    <div className="relative w-10 h-10 rounded-full overflow-hidden border border-pink-100 flex-shrink-0 group-hover:scale-105 transition-transform duration-200">
                       <img src={avatarSrc} alt={name} className="w-full h-full object-cover" />
                     </div>
                     <div className="min-w-0">
@@ -93,10 +93,9 @@ const RightSidebar = () => {
                   </div>
                   <button
                     onClick={() => handleFollowToggle(u)}
-                    className={`flex items-center gap-1.5 flex-shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg transition-all duration-200 ${
-                      isFollowing ? 'bg-gray-100 text-gray-600' : 'text-white'
+                    className={`flex-shrink-0 flex items-center gap-1.5 text-xs font-semibold rounded-lg py-1.5 px-3 transition-all duration-200 active:scale-95 ${
+                      isFollowing ? 'bg-gray-100 text-gray-600 hover:bg-gray-200' : 'btn-primary-glow'
                     }`}
-                    style={!isFollowing ? { background: 'linear-gradient(135deg,#E91E63,#FF4081)' } : {}}
                   >
                     {isFollowing ? <UserCheck className="w-3.5 h-3.5" /> : <UserPlus className="w-3.5 h-3.5" />}
                     {isFollowing ? 'Đã theo dõi' : 'Theo dõi'}
@@ -123,9 +122,17 @@ const RightSidebar = () => {
               transition={{ delay: i * 0.07 }}
               className="flex items-center justify-between p-2.5 rounded-xl hover:bg-pink-50 cursor-pointer transition-colors group"
             >
-              <div>
-                <p className="font-medium text-pink-600 text-sm group-hover:text-pink-700">{t.tag}</p>
-                <p className="text-xs text-gray-400">{t.count} bài viết</p>
+              <div className="flex items-center gap-2.5 min-w-0">
+                {i === 0 && (
+                  <span className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0"
+                        style={{ background: 'linear-gradient(135deg,#FF9800,#FFC107)' }}>
+                    <Flame className="w-3.5 h-3.5 text-white" />
+                  </span>
+                )}
+                <div className="min-w-0">
+                  <p className="font-medium text-pink-600 text-sm group-hover:text-pink-700 truncate">{t.tag}</p>
+                  <p className="text-xs text-gray-400">{t.count} bài viết</p>
+                </div>
               </div>
               <div className="w-1.5 h-1.5 rounded-full bg-pink-300 group-hover:bg-pink-500 transition-colors" />
             </motion.div>

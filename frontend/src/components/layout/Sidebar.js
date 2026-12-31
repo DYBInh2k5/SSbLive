@@ -51,11 +51,13 @@ const Sidebar = () => {
       <div className="flex flex-col h-full p-4">
 
         {/* ── User profile mini ── */}
-        <Link href="/profile" className="mb-5 block">
-          <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-gradient-to-r from-pink-50 to-purple-50 border border-pink-100">
+        <Link href="/profile" className="mb-5 block group">
+          <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-gradient-to-r from-pink-50 to-purple-50 border border-pink-100 group-hover:border-pink-200 transition-colors">
             <div className="relative flex-shrink-0">
-              <div className="relative w-11 h-11 rounded-full overflow-hidden border-2 border-white shadow-sm">
-                <img src={avatarSrc} alt={initials} className="w-full h-full object-cover" />
+              <div className="ring-story rounded-full">
+                <div className="relative w-11 h-11 rounded-full overflow-hidden border-2 border-white shadow-sm">
+                  <img src={avatarSrc} alt={initials} className="w-full h-full object-cover" />
+                </div>
               </div>
               <span className="absolute bottom-0 right-0 w-3 h-3 bg-green-400 border-2 border-white rounded-full" />
             </div>
@@ -70,24 +72,34 @@ const Sidebar = () => {
 
         {/* ── Navigation ── */}
         <nav className="space-y-0.5 flex-1">
-          {NAV_ITEMS.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={() => dispatch(setSidebarOpen(false))}
-              className={`nav-link ${isActive(item.href) ? 'active' : ''}`}
-            >
-              <div className="relative flex-shrink-0">
-                <item.icon className="w-5 h-5" />
-              </div>
-              <span className="font-medium text-sm">{item.label}</span>
-            </Link>
-          ))}
+          {NAV_ITEMS.map((item) => {
+            const active = isActive(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => dispatch(setSidebarOpen(false))}
+                className={`nav-link group relative ${active ? 'active' : ''}`}
+              >
+                {active && (
+                  <span
+                    className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 rounded-full"
+                    style={{ background: 'linear-gradient(180deg,#E91E63,#FF4081)' }}
+                    aria-hidden="true"
+                  />
+                )}
+                <div className="relative flex-shrink-0 transition-transform duration-200 group-hover:translate-x-0.5">
+                  <item.icon className="w-5 h-5" />
+                </div>
+                <span className="font-medium text-sm">{item.label}</span>
+              </Link>
+            );
+          })}
         </nav>
 
         {/* ── Create post CTA ── */}
         <div className="my-4">
-          <Link href="/" className="btn-primary w-full flex items-center justify-center gap-2 py-3 text-sm">
+          <Link href="/" className="btn-primary-glow w-full py-3 text-sm rounded-xl">
             <PlusCircle className="w-4 h-4" />
             Tạo bài viết
           </Link>
@@ -99,7 +111,7 @@ const Sidebar = () => {
             <Link
               key={item.href}
               href={item.href}
-              className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-500 hover:bg-gray-50 hover:text-gray-900 transition-all duration-200 text-sm"
+              className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-500 hover:bg-gradient-to-r hover:from-pink-50 hover:to-transparent hover:text-gray-900 transition-all duration-200 text-sm"
             >
               <item.icon className="w-4 h-4" />
               {item.label}

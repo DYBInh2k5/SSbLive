@@ -100,7 +100,7 @@ export default function SearchClient() {
               onClick={() => setPostsTab(t.key)}
               className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
                 postsTab === t.key
-                  ? 'text-white'
+                  ? 'text-white shadow-pink-soft'
                   : 'bg-white text-gray-600 border border-gray-200 hover:border-pink-200'
               }`}
               style={postsTab === t.key ? { background: 'linear-gradient(135deg,#E91E63,#FF4081)' } : {}}
@@ -118,8 +118,13 @@ export default function SearchClient() {
               <Loader2 className="w-7 h-7 text-pink-500 animate-spin" />
             </div>
           ) : searchResults.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-gray-100 py-16 text-center text-gray-400">
-              Nhập từ khóa để tìm kiếm bạn bè
+            <div className="bg-white rounded-2xl border border-gray-100 py-16 text-center">
+              <div className="w-20 h-20 rounded-full mx-auto mb-4 flex items-center justify-center animate-float"
+                   style={{ background: 'linear-gradient(135deg,#FCE4EC,#F3E5F5)' }}>
+                <SearchIcon className="w-9 h-9 text-pink-400" />
+              </div>
+              <p className="text-gray-500 font-medium mb-1">Nhập từ khóa để tìm kiếm bạn bè</p>
+              <p className="text-gray-400 text-sm">Tìm theo tên hoặc tên người dùng, ví dụ: "hoa"</p>
             </div>
           ) : (
             <div className="space-y-3">
@@ -129,7 +134,7 @@ export default function SearchClient() {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.05 }}
-                  className="bg-white rounded-2xl border border-gray-100 p-4 flex items-center justify-between"
+                  className="bg-white rounded-2xl border border-gray-100 p-4 flex items-center justify-between hover:border-pink-200 hover:shadow-pink-soft hover:translate-x-1 transition-all"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="relative w-11 h-11 rounded-full overflow-hidden border border-pink-100 flex-shrink-0">
@@ -144,10 +149,9 @@ export default function SearchClient() {
                   </div>
                   <button
                     onClick={() => handleFollowToggle(u)}
-                    className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold flex-shrink-0 ${
-                      u.isFollowing ? 'bg-gray-100 text-gray-600' : 'text-white'
+                    className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold flex-shrink-0 active:scale-95 transition-all ${
+                      u.isFollowing ? 'bg-gray-100 text-gray-600' : 'btn-primary-glow'
                     }`}
-                    style={!u.isFollowing ? { background: 'linear-gradient(135deg,#E91E63,#FF4081)' } : {}}
                   >
                     {u.isFollowing ? <UserCheck className="w-3.5 h-3.5" /> : <UserPlus className="w-3.5 h-3.5" />}
                     {u.isFollowing ? 'Đang theo dõi' : 'Theo dõi'}
@@ -161,8 +165,13 @@ export default function SearchClient() {
             <Loader2 className="w-7 h-7 text-pink-500 animate-spin" />
           </div>
         ) : foundPosts.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-gray-100 py-16 text-center text-gray-400">
-            Không tìm thấy bài viết nào
+          <div className="bg-white rounded-2xl border border-gray-100 py-16 text-center">
+            <div className="w-20 h-20 rounded-full mx-auto mb-4 flex items-center justify-center animate-float"
+                 style={{ background: 'linear-gradient(135deg,#FCE4EC,#F3E5F5)' }}>
+              <SearchIcon className="w-9 h-9 text-pink-400" />
+            </div>
+            <p className="text-gray-500 font-medium mb-1">Không tìm thấy bài viết nào</p>
+            <p className="text-gray-400 text-sm">Thử đổi sang tab Người dùng hoặc từ khóa khác</p>
           </div>
         ) : (
           <div className="space-y-4">

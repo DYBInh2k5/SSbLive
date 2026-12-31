@@ -66,9 +66,25 @@ const NotificationDropdown = () => {
       case 'friend_request':
         return <FiUsers className="w-4 h-4 text-purple-500" />;
       case 'friend_accept':
-        return <FiCheck className="w-4 h-4 text-green-500" />;
+        return <FiCheck className="w-4 h-4 text-teal-500" />;
       default:
         return <FiBell className="w-4 h-4 text-gray-500" />;
+    }
+  };
+
+  const getIconContainerClass = (type) => {
+    switch (type) {
+      case 'like':
+        return 'bg-pink-100';
+      case 'comment':
+        return 'bg-blue-100';
+      case 'follow':
+      case 'friend_accept':
+        return 'bg-green-100';
+      case 'friend_request':
+        return 'bg-purple-100';
+      default:
+        return 'bg-gray-100';
     }
   };
 
@@ -165,18 +181,21 @@ const NotificationDropdown = () => {
                 {loading ? (
                   <div className="p-4">
                     {[...Array(3)].map((_, i) => (
-                      <div key={i} className="animate-pulse flex space-x-3 mb-4">
-                        <div className="w-10 h-10 bg-gray-200 rounded-full"></div>
+                      <div key={i} className="flex space-x-3 mb-4">
+                        <div className="w-10 h-10 shimmer rounded-full"></div>
                         <div className="flex-1 space-y-2">
-                          <div className="h-4 bg-gray-200 rounded w-3/4"></div>
-                          <div className="h-3 bg-gray-200 rounded w-1/2"></div>
+                          <div className="h-4 shimmer rounded w-3/4"></div>
+                          <div className="h-3 shimmer rounded w-1/2"></div>
                         </div>
                       </div>
                     ))}
                   </div>
                 ) : filteredNotifications.length === 0 ? (
                   <div className="p-8 text-center">
-                    <FiBell className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+                    <div className="w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center animate-float"
+                         style={{ background: 'linear-gradient(135deg,#FCE4EC,#F3E5F5)' }}>
+                      <span className="text-3xl" role="img" aria-label="Thông báo">🔔</span>
+                    </div>
                     <p className="text-gray-500">
                       {activeTab === 'unread' 
                         ? 'Không có thông báo chưa đọc' 
@@ -191,8 +210,10 @@ const NotificationDropdown = () => {
                         key={notification.id}
                         initial={{ opacity: 0, x: -20 }}
                         animate={{ opacity: 1, x: 0 }}
-                        className={`flex items-start space-x-3 p-4 hover:bg-gray-50 cursor-pointer transition-colors ${
-                          !notification.isRead ? 'bg-pink-50 border-l-4 border-pink-500' : ''
+                        className={`flex items-start space-x-3 p-4 hover:bg-pink-50/60 cursor-pointer transition-colors ${
+                          !notification.isRead
+                            ? 'bg-gradient-to-r from-pink-50/90 to-transparent border-l-4 border-pink-500'
+                            : ''
                         }`}
                         onClick={() => handleNotificationClick(notification)}
                       >
@@ -200,17 +221,19 @@ const NotificationDropdown = () => {
                         <div className="flex-shrink-0">
                           {notification.fromUser ? (
                             <div className="relative">
-                              <img
-                                src={notification.fromUser.avatarUrl}
-                                alt={notification.fromUser.firstName}
-                                className="w-10 h-10 rounded-full object-cover"
-                              />
-                              <div className="absolute -bottom-1 -right-1 bg-white rounded-full p-1">
+                              <div className="ring-story rounded-full">
+                                <img
+                                  src={notification.fromUser.avatarUrl}
+                                  alt={notification.fromUser.firstName}
+                                  className="w-10 h-10 rounded-full object-cover border-2 border-white"
+                                />
+                              </div>
+                              <div className="absolute -bottom-1 -right-1 bg-white rounded-full p-1 shadow-sm">
                                 {getNotificationIcon(notification.type)}
                               </div>
                             </div>
                           ) : (
-                            <div className="w-10 h-10 bg-gradient-primary rounded-full flex items-center justify-center">
+                            <div className={`w-10 h-10 rounded-full flex items-center justify-center ${getIconContainerClass(notification.type)}`}>
                               {getNotificationIcon(notification.type)}
                             </div>
                           )}
@@ -234,7 +257,8 @@ const NotificationDropdown = () => {
 
                         {/* Unread Indicator */}
                         {!notification.isRead && (
-                          <div className="w-2 h-2 bg-pink-500 rounded-full flex-shrink-0 mt-2"></div>
+                          <div className="w-2.5 h-2.5 rounded-full flex-shrink-0 mt-2"
+                               style={{ background: 'linear-gradient(135deg,#E91E63,#FF4081)' }}></div>
                         )}
                       </motion.div>
                     ))}

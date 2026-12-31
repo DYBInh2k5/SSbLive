@@ -30,6 +30,7 @@ const Header = () => {
   const { sidebarOpen } = useSelector((state) => state.ui);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [searchFocused, setSearchFocused] = useState(false);
   const menuRef = useRef(null);
 
   useEffect(() => {
@@ -75,20 +76,29 @@ const Header = () => {
                  style={{ background: 'linear-gradient(135deg,#E91E63,#FF4081)' }}>
               <Heart className="w-4 h-4 text-white fill-white" />
             </div>
-            <span className="text-xl font-bold text-gradient-primary hidden sm:block select-none">SSbLive</span>
+            <span className="text-xl font-bold text-gradient-primary hidden sm:flex items-center select-none">
+              SSbLive
+              <span className="ml-0.5 w-1.5 h-1.5 rounded-full animate-pulse-soft"
+                    style={{ background: 'linear-gradient(135deg,#E91E63,#FF4081)' }} aria-hidden="true" />
+            </span>
           </Link>
         </div>
 
         {/* ── Center: search ── */}
-        <form onSubmit={handleSearch} className="flex-1 max-w-sm">
+        <form
+          onSubmit={handleSearch}
+          className={`flex-1 transition-all duration-300 ease-out ${searchFocused ? 'max-w-md' : 'max-w-sm'}`}
+        >
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Search className={`absolute top-1/2 -translate-y-1/2 w-4 h-4 transition-colors ${searchFocused ? 'left-3 text-pink-500' : 'left-3 text-gray-400'}`} />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              onFocus={() => setSearchFocused(true)}
+              onBlur={() => setSearchFocused(false)}
               placeholder="Tìm kiếm..."
-              className="input-search w-full pl-9 py-2 text-sm"
+              className={`input-search w-full pl-9 py-2 text-sm transition-all duration-300 ${searchFocused ? 'bg-white shadow-pink-soft' : ''}`}
             />
           </div>
         </form>
@@ -122,7 +132,7 @@ const Header = () => {
                   initial={{ opacity: 0, y: 8, scale: 0.97 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 8, scale: 0.97 }}
-                  transition={{ duration: 0.15 }}
+                  transition={{ type: 'spring', stiffness: 380, damping: 28 }}
                   className="absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-gray-100 py-2 overflow-hidden"
                 >
                   <div className="px-4 py-3 border-b border-gray-100">
@@ -142,13 +152,13 @@ const Header = () => {
                   <div className="py-1.5">
                     <Link href="/profile"
                           onClick={() => setShowProfileMenu(false)}
-                          className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors">
+                          className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gradient-to-r hover:from-pink-50 hover:to-transparent hover:text-pink-600 rounded-xl transition-all mx-1">
                       <User className="w-4 h-4 text-gray-400" />
                       Trang cá nhân
                     </Link>
                     <Link href="/settings"
                           onClick={() => setShowProfileMenu(false)}
-                          className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors">
+                          className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gradient-to-r hover:from-pink-50 hover:to-transparent hover:text-pink-600 rounded-xl transition-all mx-1">
                       <Settings className="w-4 h-4 text-gray-400" />
                       Cài đặt
                     </Link>
@@ -157,7 +167,7 @@ const Header = () => {
                   <div className="border-t border-gray-100 pt-1.5">
                     <button
                       onClick={handleLogout}
-                      className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors"
+                      className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 rounded-xl transition-all mx-1"
                     >
                       <LogOut className="w-4 h-4" />
                       Đăng xuất

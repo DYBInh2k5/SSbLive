@@ -31,7 +31,7 @@ const InputField = ({
       {label && (
         <label 
           htmlFor={name}
-          className="block text-sm font-medium text-gray-700 mb-2"
+          className="block text-[11px] font-semibold uppercase tracking-wide text-gray-500 mb-2"
         >
           {label} {required && <span className="text-red-500">*</span>}
         </label>

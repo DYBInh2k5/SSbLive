@@ -121,8 +121,13 @@ export default function MessagesPage() {
                   <Loader2 className="w-6 h-6 text-pink-500 animate-spin" />
                 </div>
               ) : conversations.length === 0 ? (
-                <div className="p-8 text-center text-gray-400 text-sm">
-                  Chưa có cuộc trò chuyện nào
+                <div className="p-8 text-center">
+                  <div className="w-16 h-16 rounded-full mx-auto mb-3 flex items-center justify-center animate-float"
+                       style={{ background: 'linear-gradient(135deg,#FCE4EC,#F3E5F5)' }}>
+                    <span className="text-3xl" role="img" aria-label="Tin nhắn">💬</span>
+                  </div>
+                  <p className="text-gray-500 text-sm font-medium mb-1">Chưa có cuộc trò chuyện nào</p>
+                  <p className="text-gray-400 text-xs">Tìm kiếm bạn bè và bắt đầu trò chuyện thôi!</p>
                 </div>
               ) : (
                 conversations.map((c) => {
@@ -131,8 +136,8 @@ export default function MessagesPage() {
                     <button
                       key={c.id}
                       onClick={() => setActiveId(c.id)}
-                      className={`w-full flex items-center gap-3 px-4 py-3 text-left transition-colors ${
-                        isActive ? 'bg-pink-50' : 'hover:bg-gray-50'
+                      className={`w-full flex items-center gap-3 px-4 py-3 text-left transition-all ${
+                        isActive ? 'bg-gradient-to-r from-pink-50 to-transparent' : 'hover:bg-gray-50 hover:translate-x-0.5'
                       }`}
                     >
                       <div className="relative w-11 h-11 rounded-full overflow-hidden border border-pink-100 flex-shrink-0">
@@ -168,9 +173,13 @@ export default function MessagesPage() {
           {/* ── Chat panel ── */}
           <div className={`lg:col-span-2 bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden flex flex-col ${activeId ? '' : 'hidden lg:flex'} min-h-[70vh]`}>
             {!activeId ? (
-              <div className="flex-1 flex flex-col items-center justify-center text-gray-300 gap-3">
-                <MessageCircle className="w-14 h-14" />
-                <p className="text-sm">Chọn một cuộc trò chuyện để bắt đầu</p>
+              <div className="flex-1 flex flex-col items-center justify-center gap-3">
+                <div className="w-20 h-20 rounded-full flex items-center justify-center animate-float"
+                     style={{ background: 'linear-gradient(135deg,#FCE4EC,#F3E5F5)' }}>
+                  <MessageCircle className="w-9 h-9 text-pink-400" />
+                </div>
+                <p className="text-sm text-gray-500 font-medium">Chọn một cuộc trò chuyện để bắt đầu</p>
+                <p className="text-xs text-gray-400">Tin nhắn được đồng bộ theo thời gian thực</p>
               </div>
             ) : (
               <>
@@ -224,7 +233,7 @@ export default function MessagesPage() {
                             </div>
                           )}
                           <div className={`max-w-[70%] px-4 py-2.5 rounded-2xl text-sm ${
-                            isMine ? 'text-white rounded-br-md' : 'bg-gray-100 text-gray-800 rounded-bl-md'
+                            isMine ? 'text-white rounded-br-md shadow-[0_4px_14px_rgba(233,30,99,0.25)]' : 'bg-gray-100 text-gray-800 rounded-bl-md'
                           }`}
                           style={isMine ? { background: 'linear-gradient(135deg,#E91E63,#FF4081)' } : {}}>
                             {m.content}
@@ -242,13 +251,12 @@ export default function MessagesPage() {
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
                     placeholder="Nhập tin nhắn..."
-                    className="flex-1 bg-gray-100 rounded-full px-4 py-2.5 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-pink-100 border border-transparent focus:border-pink-200 transition-all"
+                    className="flex-1 bg-gray-100 rounded-full px-4 py-2.5 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-pink-200 focus:border-pink-300 focus:shadow-[0_0_0_3px_rgba(233,30,99,0.10)] border border-transparent transition-all"
                   />
                   <button
                     type="submit"
                     disabled={!input.trim() || sending}
-                    className="p-2.5 rounded-full text-white disabled:opacity-40 flex-shrink-0"
-                    style={{ background: 'linear-gradient(135deg,#E91E63,#FF4081)' }}
+                    className="btn-primary-glow p-2.5 rounded-full disabled:opacity-40 flex-shrink-0"
                   >
                     {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                   </button>

@@ -142,7 +142,7 @@ const PostCard = ({ post }) => {
   const authorInitials = authorName.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
 
   return (
-    <article className="bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow duration-300 overflow-hidden">
+    <article className="bg-gradient-to-b from-white to-pink-50/30 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md hover:border-pink-200 transition-all duration-300 overflow-hidden">
       {/* ── Header ── */}
       <div className="flex items-start justify-between p-5 pb-3">
         <div className="flex items-center gap-3">
@@ -266,27 +266,49 @@ const PostCard = ({ post }) => {
           onClick={handleLike}
           animate={likeAnim ? { scale: [1, 1.4, 1] } : {}}
           transition={{ duration: 0.3 }}
-          className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium transition-all duration-200 ${
+          className={`relative flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium transition-all duration-200 active:scale-95 ${
             isLiked
               ? 'text-pink-500 bg-pink-50 hover:bg-pink-100'
-              : 'text-gray-500 hover:bg-gray-50 hover:text-pink-500'
+              : 'text-gray-500 hover:bg-pink-50 hover:text-pink-500'
           }`}
         >
           <Heart className={`w-5 h-5 transition-all ${isLiked ? 'fill-pink-500 text-pink-500' : ''}`} />
           <span>{isLiked ? 'Đã thích' : 'Thích'}</span>
+          {/* Particle tim tản ra khi like */}
+          <AnimatePresence>
+            {likeAnim && (
+              <>
+                {[
+                  { x: -14, y: -18, d: 0 },
+                  { x: 16, y: -14, d: 0.05 },
+                  { x: 2, y: -26, d: 0.1 },
+                ].map((p, pi) => (
+                  <motion.span
+                    key={pi}
+                    className="absolute left-6 top-1 w-1.5 h-1.5 rounded-full pointer-events-none"
+                    style={{ background: '#FF4081' }}
+                    initial={{ opacity: 0.9, scale: 1, x: 0, y: 0 }}
+                    animate={{ opacity: 0, scale: 0.2, x: p.x, y: p.y }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.45, delay: p.d, ease: 'easeOut' }}
+                  />
+                ))}
+              </>
+            )}
+          </AnimatePresence>
         </motion.button>
 
         {/* Comment */}
         <button
           onClick={() => setShowComments((v) => !v)}
-          className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium text-gray-500 hover:bg-gray-50 hover:text-blue-500 transition-all duration-200"
+          className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium text-gray-500 hover:bg-blue-50 hover:text-blue-500 active:scale-95 transition-all duration-200"
         >
           <MessageCircle className="w-5 h-5" />
           <span>Bình luận</span>
         </button>
 
         {/* Share */}
-        <button className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium text-gray-500 hover:bg-gray-50 hover:text-green-500 transition-all duration-200">
+        <button className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium text-gray-500 hover:bg-green-50 hover:text-green-600 active:scale-95 transition-all duration-200">
           <Share2 className="w-5 h-5" />
           <span>Chia sẻ</span>
         </button>
@@ -294,8 +316,8 @@ const PostCard = ({ post }) => {
         {/* Save */}
         <button
           onClick={() => setIsSaved((v) => !v)}
-          className={`flex items-center px-3 py-2 rounded-xl text-sm transition-all duration-200 ${
-            isSaved ? 'text-amber-500 bg-amber-50' : 'text-gray-500 hover:bg-gray-50'
+          className={`flex items-center px-3 py-2 rounded-xl text-sm hover:bg-amber-50 active:scale-95 transition-all duration-200 ${
+            isSaved ? 'text-amber-500 bg-amber-50' : 'text-gray-500 hover:text-amber-500'
           }`}
         >
           <Bookmark className={`w-5 h-5 ${isSaved ? 'fill-amber-500' : ''}`} />
@@ -321,12 +343,12 @@ const PostCard = ({ post }) => {
             value={commentText}
             onChange={(e) => setCommentText(e.target.value)}
             placeholder="Viết bình luận..."
-            className="flex-1 bg-gray-100 rounded-full px-4 py-2 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-pink-100 border border-transparent focus:border-pink-200 transition-all"
+            className="flex-1 bg-gray-100 rounded-full px-4 py-2 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-pink-200 focus:border-pink-300 focus:shadow-[0_0_0_3px_rgba(233,30,99,0.10)] border border-transparent transition-all"
           />
           <button
             type="submit"
             disabled={!commentText.trim()}
-            className="p-2 rounded-full disabled:opacity-30 hover:bg-pink-50 transition-colors"
+            className="p-2 rounded-full disabled:opacity-30 hover:bg-pink-50 active:scale-90 transition-all"
             style={{ color: commentText.trim() ? '#E91E63' : '#9E9E9E' }}
           >
             <Send className="w-4 h-4" />

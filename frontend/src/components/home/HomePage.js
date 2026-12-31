@@ -12,20 +12,20 @@ import NewsFeed from '../feed/NewsFeed';
 
 /* ── Skeleton card ── */
 const PostSkeleton = () => (
-  <div className="bg-white rounded-2xl border border-gray-100 p-5 animate-pulse">
+  <div className="bg-white rounded-2xl border border-gray-100 p-5">
     <div className="flex items-center gap-3 mb-4">
-      <div className="w-11 h-11 rounded-full bg-gray-200" />
+      <div className="w-11 h-11 rounded-full shimmer" />
       <div className="flex-1 space-y-2">
-        <div className="h-3.5 bg-gray-200 rounded w-1/3" />
-        <div className="h-3 bg-gray-200 rounded w-1/5" />
+        <div className="h-3.5 shimmer rounded w-1/3" />
+        <div className="h-3 shimmer rounded w-1/5" />
       </div>
     </div>
     <div className="space-y-2 mb-4">
-      <div className="h-3.5 bg-gray-200 rounded w-full" />
-      <div className="h-3.5 bg-gray-200 rounded w-5/6" />
-      <div className="h-3.5 bg-gray-200 rounded w-3/4" />
+      <div className="h-3.5 shimmer rounded w-full" />
+      <div className="h-3.5 shimmer rounded w-5/6" />
+      <div className="h-3.5 shimmer rounded w-3/4" />
     </div>
-    <div className="h-48 bg-gray-100 rounded-xl" />
+    <div className="h-48 shimmer rounded-xl" />
   </div>
 );
 
@@ -48,7 +48,7 @@ const StoriesBar = ({ user }) => {
         {/* Add story */}
         <div className="flex flex-col items-center gap-1.5 flex-shrink-0 cursor-pointer group">
           <div className="relative w-16 h-16 rounded-2xl overflow-hidden border-2 border-dashed border-pink-300 group-hover:border-pink-500 transition-colors">
-            <img src={avatarSrc} alt={initials} className="w-full h-full object-cover opacity-60" />
+            <img src={avatarSrc} alt={initials} className="w-full h-full object-cover opacity-60 group-hover:scale-105 transition-transform duration-300" />
             <div className="absolute inset-0 flex items-center justify-center">
               <div className="w-7 h-7 rounded-full flex items-center justify-center shadow"
                    style={{ background: 'linear-gradient(135deg,#E91E63,#FF4081)' }}>
@@ -62,17 +62,14 @@ const StoriesBar = ({ user }) => {
         {/* Others' stories */}
         {STORY_USERS.map((s) => (
           <div key={s.img} className="flex flex-col items-center gap-1.5 flex-shrink-0 cursor-pointer group">
-            <div className="relative w-16 h-16 rounded-2xl overflow-hidden p-0.5"
-                 style={{ background: 'linear-gradient(135deg,#E91E63,#FF4081)' }}>
-              <div className="w-full h-full rounded-xl overflow-hidden border-2 border-white">
+            <div className="ring-story rounded-[1.15rem] transition-transform duration-300 group-hover:scale-105">
+              <div className="w-[3.65rem] h-[3.65rem] rounded-[1rem] overflow-hidden border-2 border-white">
                 <img
                   src={`https://i.pravatar.cc/150?img=${s.img}`}
                   alt={s.name}
                   className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
                 />
               </div>
-              {/* Online dot */}
-              <span className="absolute bottom-1 right-1 w-3.5 h-3.5 bg-green-400 border-2 border-white rounded-full" />
             </div>
             <span className="text-xs text-gray-600 font-medium">{s.name}</span>
           </div>
@@ -109,6 +106,11 @@ const HomePage = () => {
     }
   }, [dispatch]);
 
+  // Lời chào theo giờ local (chỉ hiển thị)
+  const hour = new Date().getHours();
+  const greeting =
+    hour < 12 ? 'Chào buổi sáng' : hour < 18 ? 'Chào buổi chiều' : 'Chào buổi tối';
+
   return (
     <div className="min-h-screen bg-gray-50">
       <Header />
@@ -126,6 +128,19 @@ const HomePage = () => {
 
           {/* ── Feed center ── */}
           <div className="col-span-4 lg:col-span-2">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-bold text-gray-800 flex items-center gap-2">
+                <span className="text-gradient-primary">
+                  {greeting}, {user?.firstName ?? 'bạn'}
+                </span>
+                <span aria-hidden="true">👋</span>
+              </h2>
+              <span className="hidden sm:inline-flex items-center gap-1.5 text-xs text-gray-400 bg-white border border-gray-100 rounded-full px-3 py-1">
+                <span className="w-1.5 h-1.5 rounded-full animate-pulse-soft" style={{ background: 'linear-gradient(135deg,#E91E63,#FF4081)' }} />
+                Bảng tin mới nhất
+              </span>
+            </div>
+
             <StoriesBar user={user} />
 
             {loading && posts.length === 0 ? (

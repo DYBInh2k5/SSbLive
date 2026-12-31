@@ -9,19 +9,19 @@ import { fetchPosts } from '../../store/slices/postsSlice';
 
 /* ── Skeleton ── */
 const PostSkeleton = () => (
-  <div className="bg-white rounded-2xl border border-gray-100 p-5 animate-pulse">
+  <div className="bg-white rounded-2xl border border-gray-100 p-5">
     <div className="flex items-center gap-3 mb-4">
-      <div className="w-11 h-11 rounded-full bg-gray-200" />
+      <div className="w-11 h-11 rounded-full shimmer" />
       <div className="flex-1 space-y-2">
-        <div className="h-3.5 bg-gray-200 rounded w-1/3" />
-        <div className="h-3 bg-gray-200 rounded w-1/5" />
+        <div className="h-3.5 shimmer rounded w-1/3" />
+        <div className="h-3 shimmer rounded w-1/5" />
       </div>
     </div>
     <div className="space-y-2 mb-4">
-      <div className="h-3.5 bg-gray-200 rounded w-full" />
-      <div className="h-3.5 bg-gray-200 rounded w-4/5" />
+      <div className="h-3.5 shimmer rounded w-full" />
+      <div className="h-3.5 shimmer rounded w-4/5" />
     </div>
-    <div className="h-44 bg-gray-100 rounded-xl" />
+    <div className="h-44 shimmer rounded-xl" />
   </div>
 );
 
@@ -85,7 +85,7 @@ const NewsFeed = () => {
       {/* End of feed */}
       {!hasMore && posts.length > 0 && (
         <div className="text-center py-8">
-          <div className="inline-flex items-center gap-2 text-gray-400 text-sm bg-gray-100 rounded-full px-5 py-2">
+          <div className="inline-flex items-center gap-2 text-pink-600 text-sm bg-gradient-to-r from-pink-50 to-purple-50 border border-pink-100 rounded-full px-5 py-2">
             <span>🎉</span>
             Bạn đã xem hết tất cả bài viết
           </div>
