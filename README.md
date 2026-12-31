@@ -1,259 +1,159 @@
-# SSbLive - Mạng xã hội hiện đại
-
 <div align="center">
 
-![SSbLive Logo](https://ui-avatars.com/api/?name=SSbLive&background=E91E63&color=fff&size=200&rounded=true)
+# SSbLive
 
-**SSbLive** là một nền tảng mạng xã hội hiện đại được xây dựng với React.js, Next.js, Node.js và PostgreSQL, sử dụng tone màu hồng làm chủ đạo.
+**Mạng xã hội hiện đại với tone màu hồng — đã chạy thực tế trên production**
 
-[![GitHub license](https://img.shields.io/github/license/DYBInh2k5/SSbLive)](https://github.com/DYBInh2k5/SSbLive/blob/main/LICENSE)
-[![GitHub stars](https://img.shields.io/github/stars/DYBInh2k5/SSbLive)](https://github.com/DYBInh2k5/SSbLive/stargazers)
-[![GitHub issues](https://img.shields.io/github/issues/DYBInh2k5/SSbLive)](https://github.com/DYBInh2k5/SSbLive/issues)
-[![CI/CD](https://github.com/DYBInh2k5/SSbLive/workflows/CI/CD%20Pipeline/badge.svg)](https://github.com/DYBInh2k5/SSbLive/actions)
+[Live Demo](https://frontend-ten-theta-46.vercel.app) ·
+[API Health](https://backend-eta-livid-3qpedlk11g.vercel.app/health) ·
+[Repo](https://github.com/DYBInh2k5/SSbLive) ·
+[Hướng dẫn triển khai](DEPLOYMENT.md)
 
-[Demo Live](https://ssblive.vercel.app) • [Báo cáo Bug](https://github.com/DYBInh2k5/SSbLive/issues) • [Đóng góp](CONTRIBUTING.md)
+![CI/CD](https://img.shields.io/badge/deploy-Vercel-black?logo=vercel)
+![Database](https://img.shields.io/badge/database-Neon-00E599?logo=neon)
+![Media](https://img.shields.io/badge/media-Cloudinary-3448C5)
+![License](https://img.shields.io/badge/license-MIT-blue)
 
 </div>
 
-## � pTính năng
+---
 
-### ✅ Đã hoàn thành
-- **🔐 Authentication** - Đăng ký/Đăng nhập với JWT
-- **📝 Posts System** - Tạo, chỉnh sửa, xóa bài viết
-- **💖 Interactions** - Like, comment, share với real-time updates
-- **�i Notifications** - Thông báo real-time qua Socket.io
-- **�️ Medcia Upload** - Upload ảnh/video với Cloudinary
-- **� User  Profiles** - Trang cá nhân với avatar và cover photo
-- **� Searpch** - Tìm kiếm người dùng và bài viết
-- **💬 Real-time Chat** - Tin nhắn tức thời
-- **📱 Responsive Design** - Tối ưu cho mobile và desktop
-- **🎨 Pink Theme** - Giao diện đẹp mắt với tone màu hồng
+## Tổng quan
 
-### 🔄 Đang phát triển
-- **📹 Stories** - Bài viết 24 giờ
-- **👥 Groups** - Nhóm và cộng đồng
-- **📅 Events** - Tạo và quản lý sự kiện
-- **🛒 Marketplace** - Mua bán trực tuyến
+SSbLive là nền tảng mạng xã hội fullstack: đăng ký/đăng nhập JWT, feed bài viết, like /
+comment / share, upload ảnh/video lên Cloudinary, theo dõi người dùng, chat hai chiều,
+thông báo và tìm kiếm — tất cả lưu trữ thật trên PostgreSQL (Neon), đã deploy toàn bộ
+lên Vercel với CI/CD tự động từ GitHub.
 
-### 📋 Kế hoạch tương lai
-- **📺 Live Streaming** - Phát trực tiếp
-- **📞 Video Calls** - Gọi video nhóm
-- **📱 Mobile App** - Ứng dụng di động
-- **🤖 AI Features** - Gợi ý nội dung thông minh
+## Tính năng
 
-## 🛠 Tech Stack
+### Hoạt động trên production
+- **Xác thực JWT** — đăng ký, đăng nhập, làm mới token, khôi phục phiên đăng nhập
+- **Bài viết** — soạn nội dung, đính kèm nhiều ảnh/video (upload trực tiếp Cloudinary kèm progress), cấu hình quyền riêng tư
+- **Tương tác** — like (optimistic update), bình luận, chia sẻ, lưu bài
+- **Theo dõi** — follow/unfollow, gợi ý người dùng, số liệu thống kê profile
+- **Chat** — hội thoại hai chiều, đánh dấu đã đọc, danh sách hội thoại
+- **Thông báo** — tự sinh khi có lượt like / comment / follow mới, badge số chưa đọc
+- **Tìm kiếm** — cả người dùng lẫn nội dung bài viết
+- **Trang cá nhân & cài đặt** — xem profile bất kỳ ai, sửa thông tin, đổi ảnh đại diện / ảnh bìa
 
-### Frontend
-- **Next.js 14** - React framework
-- **Tailwind CSS** - Styling với custom pink theme
-- **Redux Toolkit** - State management
-- **Framer Motion** - Animations
-- **Socket.io Client** - Real-time communication
-- **React Hook Form** - Form handling
-- **React Hot Toast** - Notifications
+### Đang phát triển
+- Stories 24 giờ (giao diện đã có khung)
+- Nhóm và sự kiện
+- Marketplace
 
-### Backend
-- **Node.js** - Runtime
-- **Express.js** - Web framework
-- **PostgreSQL** - Database
-- **Sequelize** - ORM
-- **Socket.io** - Real-time communication
-- **JWT** - Authentication
-- **Bcrypt** - Password hashing
-- **Cloudinary** - Media storage
+## Kiến trúc production
 
-## 📦 Cài đặt
+```
+GitHub (main push)
+   └──> Vercel CI/CD — deploy đồng thời 2 project
+          ├── frontend/  → Next.js 14 App Router     → frontend-ten-theta-46.vercel.app
+          └── backend/   → Express serverless API    → backend-eta-livid-3qpedlk11g.vercel.app
+                          ├── Neon PostgreSQL (pooler) — ssblive-db, region Singapore
+                          └── Cloudinary — lưu trữ ảnh/video
+```
 
-### Yêu cầu hệ thống
-- Node.js 18+
-- PostgreSQL 12+
-- npm hoặc yarn
+Chi tiết biến môi trường và quy trình làm việc với nhánh: xem [DEPLOYMENT.md](DEPLOYMENT.md).
 
-### 1. Clone repository
+## Tech stack
+
+| Layer | Công nghệ |
+|---|---|
+| Frontend | Next.js 14 (App Router), React 18, Redux Toolkit, Tailwind CSS, Framer Motion, lucide-react |
+| Backend | Node.js, Express, Sequelize 6 |
+| Database | PostgreSQL (Neon, pooled connection) |
+| Realtime | Polling tin nhắn 4s (Socket.io không chạy trên serverless) |
+| Auth | JWT + bcrypt, rate limiting |
+| Media | Multer + Cloudinary |
+| Infra | Vercel (CI/CD từ GitHub), Neon, Cloudinary |
+
+## Chạy local
+
+Yêu cầu: Node 18+, npm 9+.
+
 ```bash
-git clone <repository-url>
+git clone https://github.com/DYBInh2k5/SSbLive.git
 cd SSbLive
 ```
 
-### 2. Setup Backend
+**Backend:**
 ```bash
 cd backend
 npm install
-
-# Tạo file .env từ .env.example
 cp .env.example .env
-
-# Cấu hình database trong .env
-# DB_HOST=localhost
-# DB_PORT=5432
-# DB_NAME=ssblive_db
-# DB_USER=postgres
-# DB_PASSWORD=your_password
-# JWT_SECRET=your_super_secret_jwt_key
-
-# Tạo database
-createdb ssblive_db
-
-# Chạy server
-npm run dev
+# Điền DATABASE_URL (Neon pooled), JWT_SECRET, CLOUDINARY_*
+npm run dev    # http://localhost:5000
 ```
 
-### 3. Setup Frontend
+**Frontend:**
 ```bash
 cd frontend
 npm install
-
-# Tạo file .env.local từ .env.example
 cp .env.example .env.local
-
-# Cấu hình API URL
 # NEXT_PUBLIC_API_URL=http://localhost:5000
-# NEXT_PUBLIC_SOCKET_URL=http://localhost:5000
-
-# Chạy development server
-npm run dev
+npm run dev    # http://localhost:3000
 ```
 
-### 4. Truy cập ứng dụng
-- Frontend: http://localhost:3000
-- Backend API: http://localhost:5000
-- Health check: http://localhost:5000/health
+## API chính
 
-## 🎨 Design System
+| Method | Endpoint | Mô tả |
+|---|---|---|
+| POST | `/api/auth/register` | Đăng ký |
+| POST | `/api/auth/login` | Đăng nhập |
+| GET | `/api/auth/me` | Thông tin user hiện tại |
+| GET | `/api/posts` | Feed (phân trang, gắn author + isLiked) |
+| POST | `/api/posts` | Tạo bài viết (mediaUrls từ Cloudinary) |
+| POST | `/api/posts/:id/like` | Like/unlike |
+| GET/POST | `/api/posts/:id/comments` | Xem/thêm bình luận |
+| GET | `/api/posts/search?q=` | Tìm bài viết |
+| GET | `/api/posts/user/:userId` | Bài viết của một user |
+| GET | `/api/users/search?q=` | Tìm người dùng |
+| GET | `/api/users/suggested` | Gợi ý theo dõi |
+| POST/DELETE | `/api/users/:id/follow` · `/unfollow` | Theo dõi / bỏ theo dõi |
+| GET | `/api/messages/conversations` | Danh sách hội thoại |
+| POST | `/api/messages/send` | Gửi tin nhắn |
+| GET | `/api/notifications` · `/unread-count` | Thông báo |
 
-### Color Palette
-```css
-/* Primary Colors */
---primary-pink: #E91E63;        /* Material Pink 500 */
---primary-pink-light: #F8BBD9;  /* Light pink backgrounds */
---primary-pink-dark: #AD1457;   /* Dark variant */
---accent-pink: #FF4081;         /* Accent color */
+Toàn bộ response theo cấu trúc thống nhất `{ success, message, ...data }`.
 
-/* Gradients */
---gradient-primary: linear-gradient(135deg, #E91E63 0%, #FF4081 100%);
---gradient-soft: linear-gradient(135deg, #F8BBD9 0%, #E1BEE7 100%);
-```
-
-### Components
-- **Buttons**: Primary, Secondary, Ghost variants
-- **Cards**: Post cards, Profile cards với pink theme
-- **Inputs**: Custom styled với pink focus states
-- **Navigation**: Sidebar và header với pink accents
-
-## 📁 Cấu trúc dự án
+## Cấu trúc repo
 
 ```
 SSbLive/
-├── frontend/                    # Next.js Frontend
-│   ├── src/
-│   │   ├── components/         # React components
-│   │   ├── pages/             # Next.js pages
-│   │   ├── store/             # Redux store
-│   │   ├── services/          # API services
-│   │   └── styles/            # Global styles
-│   └── package.json
-├── backend/                     # Node.js Backend
-│   ├── src/
-│   │   ├── routes/            # API routes
-│   │   ├── models/            # Database models
-│   │   ├── middleware/        # Custom middleware
-│   │   └── config/            # Configuration
-│   └── server.js
+├── frontend/
+│   └── src/
+│       ├── app/                 # App Router: /, /profile, /messages, /search, /settings
+│       ├── components/          # landing, home, feed, post, layout, notifications, auth...
+│       ├── store/slices/        # auth, posts, users, notifications, ui (Redux Toolkit)
+│       └── services/            # axios instance + endpoint map
+├── backend/
+│   ├── api/index.js             # Entry serverless cho Vercel
+│   ├── server.js                # Entry dev/self-hosted (kèm Socket.io)
+│   └── src/
+│       ├── app.js               # Express app factory
+│       ├── models/              # User, Post, Comment, Like, Follow, Conversation,
+│       │                        # Message, Notification + associations
+│       ├── routes/              # auth, users, posts, messages, notifications, upload
+│       ├── services/             # postsService, notificationService
+│       └── middleware/           # auth (JWT), upload (multer + Cloudinary)
+├── DEPLOYMENT.md                # Kiến trúc deploy + CI/CD
 └── README.md
 ```
 
-## 🔧 Scripts
+## Bảo mật
 
-### Backend
-```bash
-npm run dev      # Development server với nodemon
-npm start        # Production server
-npm test         # Chạy tests
-```
+- JWT + bcrypt, middleware `auth` / `optionalAuth` / `adminAuth`
+- Helmet, CORS whitelist theo `APP_URL`, rate limit toàn API và riêng route auth
+- Input validation bằng express-validator ở mọi route ghi dữ liệu
+- Password/secret không bao giờ nằm trong response
 
-### Frontend
-```bash
-npm run dev      # Development server
-npm run build    # Build for production
-npm start        # Start production server
-npm run lint     # ESLint check
-```
+## Đóng góp
 
-## 🌐 API Endpoints
+1. Tạo nhánh `feature/ten-tinh-nang` từ `main`
+2. Commit theo chuẩn Conventional Commits (`feat:`, `fix:`, `docs:`...)
+3. Push — Vercel tự tạo preview deployment cho nhánh
+4. Mở Pull Request vào `main`; khi merge, production tự deploy
 
-### Authentication
-- `POST /api/auth/register` - Đăng ký
-- `POST /api/auth/login` - Đăng nhập
-- `GET /api/auth/me` - Lấy thông tin user hiện tại
-- `POST /api/auth/logout` - Đăng xuất
+## License
 
-### Posts
-- `GET /api/posts` - Lấy danh sách bài viết
-- `POST /api/posts` - Tạo bài viết mới
-- `POST /api/posts/:id/like` - Like/Unlike bài viết
-- `POST /api/posts/:id/comments` - Bình luận
-- `DELETE /api/posts/:id` - Xóa bài viết
-
-### Users
-- `GET /api/users/search` - Tìm kiếm người dùng
-- `GET /api/users/suggested` - Gợi ý kết bạn
-- `GET /api/users/:id` - Lấy profile người dùng
-- `PUT /api/users/profile` - Cập nhật profile
-
-## 🔒 Bảo mật
-
-- JWT authentication
-- Password hashing với bcrypt
-- Rate limiting cho API
-- Input validation
-- CORS configuration
-- Helmet.js security headers
-
-## 📱 Responsive Design
-
-- Mobile-first approach
-- Breakpoints: sm (640px), md (768px), lg (1024px), xl (1280px)
-- Touch-friendly interface
-- Optimized cho mobile và desktop
-
-## 🚀 Deployment
-
-### Frontend (Vercel)
-```bash
-npm run build
-# Deploy to Vercel
-```
-
-### Backend (Railway/Heroku)
-```bash
-# Set environment variables
-# Deploy to cloud platform
-```
-
-### Database
-- PostgreSQL trên cloud (Railway, Supabase, AWS RDS)
-
-## 🤝 Contributing
-
-1. Fork repository
-2. Tạo feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to branch (`git push origin feature/AmazingFeature`)
-5. Tạo Pull Request
-
-## 📄 License
-
-Distributed under the MIT License. See `LICENSE` for more information.
-
-## 📞 Contact
-
-- Email: contact@ssblive.com
-- Website: https://ssblive.com
-- GitHub: https://github.com/ssblive
-
-## 🙏 Acknowledgments
-
-- [Material Design](https://material.io/) - Color palette inspiration
-- [Tailwind CSS](https://tailwindcss.com/) - Utility-first CSS framework
-- [Next.js](https://nextjs.org/) - React framework
-- [Socket.io](https://socket.io/) - Real-time communication
+MIT — xem [LICENSE](LICENSE).
