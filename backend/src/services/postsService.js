@@ -3,6 +3,7 @@ const Post = require('../models/Post');
 const User = require('../models/User');
 const Like = require('../models/Like');
 const Comment = require('../models/Comment');
+const NotificationService = require('./notificationService');
 const { POST_TYPES, PRIVACY_LEVELS } = require('../constants/posts');
 
 // User attributes to include in post queries
@@ -91,7 +92,15 @@ class PostsService {
    */
   async toggleLike(postId, userId) {
     const result = await Like.toggleLike(userId, 'post', postId);
-    const post = await Post.findByPk(postId, { attributes: ['id', 'likesCount'] });
+    const post = await Post.findByPk(postId, { attributes: ['id', 'likesCount', 'userId'] });
+
+    // Tạo thông báo cho tác giả bài viết (bỏ qua tự like)
+    if (result.isLiked && post && post.userId !== userId) {
+      const fromUser = await User.findByPk(userId, { attributes: ['id', 'username', 'firstName', 'lastName', 'avatarUrl'] });
+      NotificationService.createLikeNotification(post.userId, fromUser, 'post', postId, `/posts/${postId}`)
+        .catch((e) => console.error('Like notification error:', e.message));
+    }
+
     return { isLiked: result.isLiked, likesCount: post.likesCount };
   }
 
@@ -106,6 +115,14 @@ class PostsService {
     const full = await Comment.findByPk(comment.id, {
       include: [{ model: User, as: 'author', attributes: USER_ATTRS }],
     });
+
+    // Tạo thông báo cho tác giả bài viết (bỏ qua tự comment)
+    if (post.userId !== userId) {
+      const fromUser = await User.findByPk(userId, { attributes: ['id', 'username', 'firstName', 'lastName', 'avatarUrl'] });
+      NotificationService.createCommentNotification(post.userId, fromUser, postId, `/posts/${postId}`)
+        .catch((e) => console.error('Comment notification error:', e.message));
+    }
+
     return full.toJSON();
   }
 
@@ -136,6 +153,32 @@ class PostsService {
     await post.update({ isActive: false });
     await User.decrement('postsCount', { where: { id: userId } });
     return true;
+  }
+
+  /**
+   * Search posts by content
+   */
+  async searchPosts(q, page = 1, limit = 10) {
+    const offset = (parseInt(page) - 1) * parseInt(limit);
+    const { rows: posts, count } = await Post.findAndCountAll({
+      where: {
+        isActive: true,
+        privacy: PRIVACY_LEVELS.PUBLIC,
+        content: { [Op.iLike]: `%${q}%` },
+      },
+      include: [{ model: User, as: 'author', attributes: USER_ATTRS }],
+      order: [['createdAt', 'DESC']],
+      limit: parseInt(limit),
+      offset,
+      distinct: true,
+    });
+
+    return {
+      posts: posts.map((p) => ({ ...p.toJSON(), isLiked: false })),
+      hasMore: offset + posts.length < count,
+      page: parseInt(page),
+      total: count,
+    };
   }
 
   /**

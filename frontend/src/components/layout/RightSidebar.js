@@ -1,11 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { motion } from 'framer-motion';
-import { UserPlus, TrendingUp, Flame } from 'lucide-react';
-import { getSuggestedUsers } from '../../store/slices/usersSlice';
-import api from '../../services/api';
+import { UserPlus, TrendingUp, Flame, UserCheck } from 'lucide-react';
+import { getSuggestedUsers, followUser, unfollowUser } from '../../store/slices/usersSlice';
 
 const TRENDING = [
   { tag: '#SSbLive',      count: '1.2k' },
@@ -22,27 +21,24 @@ const ONLINE_FRIENDS = [
   { img: 14, name: 'Thanh Hà' },
 ];
 
-const FALLBACK_SUGGESTIONS = [
-  { id: 1, firstName: 'Ngọc', lastName: 'Trinh', username: 'ngoctrinh', mutual: 5, img: 15 },
-  { id: 2, firstName: 'Văn',  lastName: 'Hùng',  username: 'vanhung',   mutual: 3, img: 16 },
-  { id: 3, firstName: 'Thúy', lastName: 'Hằng',  username: 'thuyhang',  mutual: 8, img: 17 },
-];
-
 const RightSidebar = () => {
   const dispatch = useDispatch();
   const { suggestedUsers, loading } = useSelector((state) => state.users);
-  const [followed, setFollowed] = useState({});
 
   useEffect(() => {
     dispatch(getSuggestedUsers());
   }, [dispatch]);
 
-  const displayUsers = suggestedUsers.length > 0
-    ? suggestedUsers.slice(0, 4)
-    : FALLBACK_SUGGESTIONS;
-
-  const handleFollow = (id) => {
-    setFollowed((prev) => ({ ...prev, [id]: !prev[id] }));
+  const handleFollowToggle = async (u) => {
+    const id = u.id ?? u._id;
+    if (!id) return;
+    if (u.isFollowing) {
+      await dispatch(unfollowUser(id));
+    } else {
+      await dispatch(followUser(id));
+    }
+    // Refresh danh sách gợi ý
+    dispatch(getSuggestedUsers());
   };
 
   return (
@@ -55,7 +51,7 @@ const RightSidebar = () => {
           <UserPlus className="w-4 h-4 text-gray-400" />
         </div>
 
-        {loading ? (
+        {loading && suggestedUsers.length === 0 ? (
           <div className="space-y-3">
             {[0, 1, 2].map((i) => (
               <div key={i} className="flex items-center gap-3 animate-pulse">
@@ -67,13 +63,15 @@ const RightSidebar = () => {
               </div>
             ))}
           </div>
+        ) : suggestedUsers.length === 0 ? (
+          <p className="text-sm text-gray-400 text-center py-4">Bạn đã theo dõi tất cả mọi người 🎉</p>
         ) : (
           <div className="space-y-3">
-            {displayUsers.map((u, i) => {
+            {suggestedUsers.slice(0, 4).map((u, i) => {
               const id = u.id ?? u._id ?? i;
-              const avatarSrc = u.avatarUrl || `https://i.pravatar.cc/150?img=${u.img ?? (i + 15)}`;
+              const avatarSrc = u.avatarUrl || `https://i.pravatar.cc/150?img=${(i % 60) + 15}`;
               const name = `${u.firstName ?? ''} ${u.lastName ?? ''}`.trim();
-              const mutual = u.mutual ?? u.mutualFriends ?? 0;
+              const isFollowing = !!u.isFollowing;
               return (
                 <motion.div
                   key={id}
@@ -88,31 +86,26 @@ const RightSidebar = () => {
                     </div>
                     <div className="min-w-0">
                       <p className="font-medium text-gray-900 text-sm truncate">{name}</p>
-                      {mutual > 0 && (
-                        <p className="text-xs text-gray-400">{mutual} bạn chung</p>
-                      )}
+                      <p className="text-xs text-gray-400 truncate">
+                        {u.followersCount > 0 ? `${u.followersCount} người theo dõi` : `@${u.username}`}
+                      </p>
                     </div>
                   </div>
                   <button
-                    onClick={() => handleFollow(id)}
-                    className={`flex-shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg transition-all duration-200 ${
-                      followed[id]
-                        ? 'bg-gray-100 text-gray-600'
-                        : 'text-white'
+                    onClick={() => handleFollowToggle(u)}
+                    className={`flex items-center gap-1.5 flex-shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg transition-all duration-200 ${
+                      isFollowing ? 'bg-gray-100 text-gray-600' : 'text-white'
                     }`}
-                    style={!followed[id] ? { background: 'linear-gradient(135deg,#E91E63,#FF4081)' } : {}}
+                    style={!isFollowing ? { background: 'linear-gradient(135deg,#E91E63,#FF4081)' } : {}}
                   >
-                    {followed[id] ? 'Đã theo dõi' : 'Theo dõi'}
+                    {isFollowing ? <UserCheck className="w-3.5 h-3.5" /> : <UserPlus className="w-3.5 h-3.5" />}
+                    {isFollowing ? 'Đã theo dõi' : 'Theo dõi'}
                   </button>
                 </motion.div>
               );
             })}
           </div>
         )}
-
-        <button className="w-full mt-3 text-center text-pink-500 text-xs font-semibold hover:text-pink-600 transition-colors py-1.5">
-          Xem tất cả gợi ý
-        </button>
       </div>
 
       {/* ── Trending hashtags ── */}

@@ -5,6 +5,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { motion, AnimatePresence } from 'framer-motion';
 import { formatDistanceToNow } from 'date-fns';
 import { vi } from 'date-fns/locale';
+import { useRouter } from 'next/navigation';
 import {
   Heart,
   MessageCircle,
@@ -70,6 +71,7 @@ const renderContent = (text) => {
 const PostCard = ({ post }) => {
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.auth);
+  const router = useRouter();
 
   const [isLiked, setIsLiked] = useState(post.isLiked || false);
   const [likesCount, setLikesCount] = useState(post.likesCount || 0);
@@ -136,7 +138,7 @@ const PostCard = ({ post }) => {
     ? `${post.author.firstName ?? ''} ${post.author.lastName ?? ''}`.trim()
     : post.authorName ?? 'Người dùng';
   const authorUsername = post.author?.username ?? post.authorUsername ?? 'user';
-  const authorAvatar = post.author?.avatarUrl || `https://i.pravatar.cc/150?img=${(post.author?._id ?? '').charCodeAt(0) % 70 || 20}`;
+  const authorAvatar = post.author?.avatarUrl || post.avatarUrl || `https://i.pravatar.cc/150?img=${((post.userId ?? 7) % 60) + 1}`;
   const authorInitials = authorName.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
 
   return (
@@ -157,7 +159,12 @@ const PostCard = ({ post }) => {
             </div>
           </div>
           <div>
-            <p className="font-semibold text-gray-900 text-sm leading-tight">{authorName}</p>
+            <button
+              onClick={() => router.push(`/profile?id=${post.userId}`)}
+              className="font-semibold text-gray-900 text-sm leading-tight hover:text-pink-600 transition-colors"
+            >
+              {authorName}
+            </button>
             <div className="flex items-center gap-1.5">
               <span className="text-xs text-gray-400">@{authorUsername}</span>
               <span className="text-gray-200">·</span>

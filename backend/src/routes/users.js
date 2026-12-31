@@ -2,32 +2,29 @@ const express = require('express');
 const { body, validationResult, query } = require('express-validator');
 const { Op } = require('sequelize');
 const User = require('../models/User');
+const Follow = require('../models/Follow');
+const Post = require('../models/Post');
+const NotificationService = require('../services/notificationService');
 const { auth, optionalAuth } = require('../middleware/auth');
 
 const router = express.Router();
 
+const USER_ATTRS = ['id', 'username', 'firstName', 'lastName', 'avatarUrl', 'isVerified', 'bio', 'location', 'createdAt', 'postsCount', 'followersCount', 'followingCount'];
+
 // @route   GET /api/users/search
-// @desc    Search users
-// @access  Public
 router.get('/search', [
   query('q').isLength({ min: 1 }).withMessage('Query không được để trống'),
-  query('page').optional().isInt({ min: 1 }).withMessage('Page phải là số nguyên dương'),
-  query('limit').optional().isInt({ min: 1, max: 50 }).withMessage('Limit phải từ 1-50')
+  query('page').optional().isInt({ min: 1 }),
+  query('limit').optional().isInt({ min: 1, max: 50 }),
 ], async (req, res) => {
   try {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-      return res.status(400).json({
-        success: false,
-        message: 'Dữ liệu không hợp lệ',
-        errors: errors.array()
-      });
+      return res.status(400).json({ success: false, message: 'Dữ liệu không hợp lệ', errors: errors.array() });
     }
 
-    const { q: query, page = 1, limit = 10 } = req.query;
-    const offset = (page - 1) * limit;
-
-    const result = await User.searchUsers(query, parseInt(limit), offset);
+    const { q: searchTerm, page = 1, limit = 10 } = req.query;
+    const result = await User.searchUsers(searchTerm, parseInt(limit), (parseInt(page) - 1) * parseInt(limit));
 
     res.json({
       success: true,
@@ -36,221 +33,209 @@ router.get('/search', [
         page: parseInt(page),
         limit: parseInt(limit),
         total: result.count,
-        pages: Math.ceil(result.count / limit)
-      }
+        pages: Math.ceil(result.count / limit),
+      },
     });
-
   } catch (error) {
     console.error('Search users error:', error);
-    res.status(500).json({
-      success: false,
-      message: 'Lỗi server'
-    });
+    res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 });
 
 // @route   GET /api/users/suggested
-// @desc    Get suggested users
-// @access  Private
 router.get('/suggested', auth, async (req, res) => {
   try {
     const { limit = 10 } = req.query;
 
-    // Simple suggestion: get random active users excluding current user
+    // Users chưa được follow + không phải mình, ưu tiên nhiều follower nhất
+    const followingIds = (await Follow.findAll({
+      where: { followerId: req.userId },
+      attributes: ['followingId'],
+    })).map((f) => f.followingId);
+
+    const where = {
+      id: { [Op.notIn]: [req.userId, ...followingIds] },
+      isActive: true,
+      isBanned: false,
+    };
+
     const users = await User.findAll({
-      where: {
-        id: { [Op.ne]: req.userId },
-        isActive: true,
-        isBanned: false
-      },
-      attributes: { exclude: ['password', 'email', 'phoneNumber'] },
+      where,
+      attributes: USER_ATTRS,
       limit: parseInt(limit),
-      order: [['createdAt', 'DESC']]
+      order: [['followersCount', 'DESC'], ['createdAt', 'DESC']],
     });
 
-    res.json({
-      success: true,
-      users
-    });
-
+    res.json({ success: true, users });
   } catch (error) {
     console.error('Get suggested users error:', error);
-    res.status(500).json({
-      success: false,
-      message: 'Lỗi server'
-    });
+    res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 });
 
-// @route   GET /api/users/:id
-// @desc    Get user profile
-// @access  Public
+// @route   GET /api/users/:id — phải đứng sau /search và /suggested
 router.get('/:id', optionalAuth, async (req, res) => {
   try {
     const { id } = req.params;
 
-    const user = await User.findByPk(id, {
-      attributes: { exclude: ['password'] }
-    });
-
+    const user = await User.findByPk(id, { attributes: { exclude: ['password'] } });
     if (!user) {
-      return res.status(404).json({
-        success: false,
-        message: 'Không tìm thấy người dùng'
-      });
+      return res.status(404).json({ success: false, message: 'Không tìm thấy người dùng' });
     }
 
-    // Check if viewer can see this profile
-    let profile;
-    if (req.userId && user.canViewProfile(req.userId)) {
-      profile = user.toJSON();
+    const profile = user.toJSON();
+
+    // isFollowing cho viewer đăng nhập
+    if (req.userId && req.userId !== user.id) {
+      profile.isFollowing = !!(await Follow.findOne({
+        where: { followerId: req.userId, followingId: user.id },
+      }));
     } else {
-      profile = user.getPublicProfile();
+      profile.isFollowing = false;
     }
 
-    res.json({
-      success: true,
-      user: profile
-    });
-
+    res.json({ success: true, user: profile });
   } catch (error) {
     console.error('Get user profile error:', error);
-    res.status(500).json({
-      success: false,
-      message: 'Lỗi server'
-    });
+    res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 });
 
 // @route   PUT /api/users/profile
-// @desc    Update user profile
-// @access  Private
 router.put('/profile', auth, [
-  body('firstName').optional().isLength({ min: 1, max: 50 }).withMessage('Họ phải từ 1-50 ký tự'),
-  body('lastName').optional().isLength({ min: 1, max: 50 }).withMessage('Tên phải từ 1-50 ký tự'),
-  body('bio').optional().isLength({ max: 500 }).withMessage('Bio không được quá 500 ký tự'),
-  body('location').optional().isLength({ max: 100 }).withMessage('Địa điểm không được quá 100 ký tự'),
-  body('website').optional().isURL().withMessage('Website phải là URL hợp lệ'),
+  body('firstName').optional().isLength({ min: 1, max: 50 }),
+  body('lastName').optional().isLength({ min: 1, max: 50 }),
+  body('bio').optional().isLength({ max: 500 }),
+  body('location').optional().isLength({ max: 100 }),
+  body('website').optional().isURL(),
 ], async (req, res) => {
   try {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-      return res.status(400).json({
-        success: false,
-        message: 'Dữ liệu không hợp lệ',
-        errors: errors.array()
-      });
+      return res.status(400).json({ success: false, message: 'Dữ liệu không hợp lệ', errors: errors.array() });
     }
 
     const allowedFields = ['firstName', 'lastName', 'bio', 'location', 'website', 'birthDate', 'gender'];
     const updateData = {};
-
-    // Only include allowed fields that are present in request
-    allowedFields.forEach(field => {
-      if (req.body[field] !== undefined) {
-        updateData[field] = req.body[field];
-      }
+    allowedFields.forEach((field) => {
+      if (req.body[field] !== undefined) updateData[field] = req.body[field];
     });
 
     const user = await User.findByPk(req.userId);
     await user.update(updateData);
 
-    // Return updated user without password
     const updatedUser = user.toJSON();
     delete updatedUser.password;
 
-    res.json({
-      success: true,
-      message: 'Cập nhật profile thành công',
-      user: updatedUser
-    });
-
+    res.json({ success: true, message: 'Cập nhật profile thành công', user: updatedUser });
   } catch (error) {
     console.error('Update profile error:', error);
-    res.status(500).json({
-      success: false,
-      message: 'Lỗi server'
-    });
+    res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 });
 
 // @route   POST /api/users/:id/follow
-// @desc    Follow user
-// @access  Private
 router.post('/:id/follow', auth, async (req, res) => {
   try {
     const { id } = req.params;
 
-    if (id == req.userId) {
-      return res.status(400).json({
-        success: false,
-        message: 'Không thể follow chính mình'
-      });
+    if (parseInt(id) === req.userId) {
+      return res.status(400).json({ success: false, message: 'Không thể follow chính mình' });
     }
 
-    const targetUser = await User.findByPk(id);
-    if (!targetUser) {
-      return res.status(404).json({
-        success: false,
-        message: 'Không tìm thấy người dùng'
-      });
+    const target = await User.findByPk(id);
+    if (!target) {
+      return res.status(404).json({ success: false, message: 'Không tìm thấy người dùng' });
     }
 
-    // TODO: Implement follow logic with Follow model
-    // For now, just return success
+    const existing = await Follow.findOne({ where: { followerId: req.userId, followingId: target.id } });
+    if (!existing) {
+      await Follow.create({ followerId: req.userId, followingId: target.id });
+      await User.increment('followersCount', { where: { id: target.id } });
+      await User.increment('followingCount', { where: { id: req.userId } });
+
+      const fromUser = await User.findByPk(req.userId, { attributes: USER_ATTRS });
+      NotificationService.createFollowNotification(target.id, fromUser).catch((e) =>
+        console.error('Follow notification error:', e.message)
+      );
+    }
+
+    await target.reload({ attributes: ['followersCount'] });
+
     res.json({
       success: true,
       message: 'Follow thành công',
       isFollowing: true,
-      followersCount: targetUser.followersCount + 1
+      followersCount: target.followersCount,
     });
-
   } catch (error) {
     console.error('Follow user error:', error);
-    res.status(500).json({
-      success: false,
-      message: 'Lỗi server'
-    });
+    res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 });
 
 // @route   DELETE /api/users/:id/unfollow
-// @desc    Unfollow user
-// @access  Private
 router.delete('/:id/unfollow', auth, async (req, res) => {
   try {
     const { id } = req.params;
 
-    if (id == req.userId) {
-      return res.status(400).json({
-        success: false,
-        message: 'Không thể unfollow chính mình'
-      });
+    if (parseInt(id) === req.userId) {
+      return res.status(400).json({ success: false, message: 'Không thể unfollow chính mình' });
     }
 
-    const targetUser = await User.findByPk(id);
-    if (!targetUser) {
-      return res.status(404).json({
-        success: false,
-        message: 'Không tìm thấy người dùng'
-      });
+    const target = await User.findByPk(id);
+    if (!target) {
+      return res.status(404).json({ success: false, message: 'Không tìm thấy người dùng' });
     }
 
-    // TODO: Implement unfollow logic with Follow model
-    // For now, just return success
+    const existing = await Follow.findOne({ where: { followerId: req.userId, followingId: target.id } });
+    if (existing) {
+      await existing.destroy();
+      await User.decrement('followersCount', { where: { id: target.id } });
+      await User.decrement('followingCount', { where: { id: req.userId } });
+    }
+
+    await target.reload({ attributes: ['followersCount'] });
+
     res.json({
       success: true,
       message: 'Unfollow thành công',
       isFollowing: false,
-      followersCount: Math.max(0, targetUser.followersCount - 1)
+      followersCount: Math.max(0, target.followersCount),
     });
-
   } catch (error) {
     console.error('Unfollow user error:', error);
-    res.status(500).json({
-      success: false,
-      message: 'Lỗi server'
+    res.status(500).json({ success: false, message: 'Lỗi server' });
+  }
+});
+
+// @route   GET /api/users/:id/followers
+router.get('/:id/followers', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const follows = await Follow.findAll({
+      where: { followingId: id },
+      include: [{ model: User, as: 'follower', attributes: USER_ATTRS }],
+      limit: 50,
     });
+    res.json({ success: true, users: follows.map((f) => f.follower) });
+  } catch (error) {
+    res.status(500).json({ success: false, message: 'Lỗi server' });
+  }
+});
+
+// @route   GET /api/users/:id/following
+router.get('/:id/following', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const follows = await Follow.findAll({
+      where: { followerId: id },
+      include: [{ model: User, as: 'following', attributes: USER_ATTRS }],
+      limit: 50,
+    });
+    res.json({ success: true, users: follows.map((f) => f.following) });
+  } catch (error) {
+    res.status(500).json({ success: false, message: 'Lỗi server' });
   }
 });
 

@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { getCurrentUser } from '../../store/slices/authSlice';
 import { fetchPosts } from '../../store/slices/postsSlice';
+import { fetchUnreadCount } from '../../store/slices/notificationsSlice';
 import Header from '../layout/Header';
 import Sidebar from '../layout/Sidebar';
 import RightSidebar from '../layout/RightSidebar';
@@ -93,6 +94,13 @@ const HomePage = () => {
       dispatch(getCurrentUser());
     }
   }, [token, user, dispatch]);
+
+  // Load số thông báo chưa đọc
+  useEffect(() => {
+    if (token) {
+      dispatch(fetchUnreadCount());
+    }
+  }, [token, dispatch]);
 
   // Initial posts load
   useEffect(() => {

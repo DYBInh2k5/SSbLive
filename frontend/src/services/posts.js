@@ -2,11 +2,25 @@ import api, { endpoints } from './api';
 
 const postsService = {
   // Get posts with pagination
-  getPosts: async (page = 1, limit = 10, userId = null) => {
+  getPosts: async (page = 1, limit = 10) => {
     const params = { page, limit };
-    if (userId) params.userId = userId;
-    
     const response = await api.get(endpoints.posts.list, { params });
+    return response;
+  },
+
+  // Get posts of a specific user
+  getUserPosts: async (userId, page = 1, limit = 10) => {
+    const response = await api.get(`/posts/user/${userId}`, {
+      params: { page, limit },
+    });
+    return response;
+  },
+
+  // Search posts
+  searchPosts: async (query, page = 1, limit = 10) => {
+    const response = await api.get('/posts/search', {
+      params: { q: query, page, limit },
+    });
     return response;
   },
 

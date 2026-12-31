@@ -200,13 +200,25 @@ const usersSlice = createSlice({
       // Follow User
       .addCase(followUser.fulfilled, (state, action) => {
         const { userId, isFollowing, followersCount } = action.payload;
-        state.updateUserInResults = { userId, updates: { isFollowing, followersCount } };
+        const idx = state.suggestedUsers.findIndex((u) => (u.id ?? u._id) === userId);
+        if (idx !== -1) {
+          state.suggestedUsers[idx] = { ...state.suggestedUsers[idx], isFollowing, followersCount };
+        }
+        if (state.currentProfile && state.currentProfile.id === userId) {
+          state.currentProfile = { ...state.currentProfile, isFollowing, followersCount };
+        }
       })
-      
+
       // Unfollow User
       .addCase(unfollowUser.fulfilled, (state, action) => {
         const { userId, isFollowing, followersCount } = action.payload;
-        state.updateUserInResults = { userId, updates: { isFollowing, followersCount } };
+        const idx = state.suggestedUsers.findIndex((u) => (u.id ?? u._id) === userId);
+        if (idx !== -1) {
+          state.suggestedUsers[idx] = { ...state.suggestedUsers[idx], isFollowing, followersCount };
+        }
+        if (state.currentProfile && state.currentProfile.id === userId) {
+          state.currentProfile = { ...state.currentProfile, isFollowing, followersCount };
+        }
       })
       
       // Send Friend Request

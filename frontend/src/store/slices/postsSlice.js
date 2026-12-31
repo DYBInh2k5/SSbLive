@@ -15,6 +15,18 @@ export const fetchPosts = createAsyncThunk(
   }
 );
 
+export const fetchUserPosts = createAsyncThunk(
+  'posts/fetchUserPosts',
+  async ({ userId, page = 1, limit = 10 }, { rejectWithValue }) => {
+    try {
+      const response = await postsService.getUserPosts(userId, page, limit);
+      return { userId, ...response.data };
+    } catch (error) {
+      return rejectWithValue(error.response?.data?.message || 'Không thể tải bài viết của người dùng');
+    }
+  }
+);
+
 export const createPost = createAsyncThunk(
   'posts/createPost',
   async (postData, { rejectWithValue }) => {
@@ -89,6 +101,8 @@ export const deletePost = createAsyncThunk(
 
 const initialState = {
   posts: [],
+  profilePosts: [],
+  profilePostsUserId: null,
   loading: false,
   error: null,
   hasMore: true,
@@ -107,6 +121,10 @@ const postsSlice = createSlice({
       state.posts = [];
       state.page = 1;
       state.hasMore = true;
+    },
+    resetProfilePosts: (state) => {
+      state.profilePosts = [];
+      state.profilePostsUserId = null;
     },
     updatePost: (state, action) => {
       const index = state.posts.findIndex(post => post.id === action.payload.id);
@@ -146,6 +164,20 @@ const postsSlice = createSlice({
         state.error = null;
       })
       .addCase(fetchPosts.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+
+      // Fetch User Posts
+      .addCase(fetchUserPosts.pending, (state) => {
+        state.loading = true;
+      })
+      .addCase(fetchUserPosts.fulfilled, (state, action) => {
+        state.loading = false;
+        state.profilePostsUserId = action.payload.userId;
+        state.profilePosts = action.payload.posts;
+      })
+      .addCase(fetchUserPosts.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
       })
@@ -202,5 +234,5 @@ const postsSlice = createSlice({
   },
 });
 
-export const { clearError, resetPosts, updatePost, addComment } = postsSlice.actions;
+export const { clearError, resetPosts, resetProfilePosts, updatePost, addComment } = postsSlice.actions;
 export default postsSlice.reducer;

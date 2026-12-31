@@ -68,6 +68,22 @@ router.post('/', auth, postRules, async (req, res) => {
   }
 });
 
+// ── GET /api/posts/search ─────────────────────────────────────────────────────
+router.get('/search', optionalAuth, [
+  query('q').isLength({ min: 1 }).withMessage('Query không được để trống'),
+], async (req, res) => {
+  try {
+    const err = handleValidationErrors(req, res);
+    if (err) return err;
+
+    const { q, page = 1, limit = 10 } = req.query;
+    const result = await postsService.searchPosts(q, page, limit);
+    return sendSuccessResponse(res, result);
+  } catch (error) {
+    return handleServerError(res, error, 'Search posts');
+  }
+});
+
 // ── GET /api/posts/:id ────────────────────────────────────────────────────────
 router.get('/:id', optionalAuth, async (req, res) => {
   try {

@@ -69,6 +69,9 @@ const initDatabase = async () => {
     require('../models/Comment');
     require('../models/Like');
     require('../models/Notification');
+    require('../models/Follow');
+    require('../models/Conversation');
+    require('../models/Message');
     require('../models/associations'); // ← phải sau khi load models
 
     // Production: chỉ tạo bảng nếu chưa có, không alter, không crash nếu index tồn tại
