@@ -98,12 +98,12 @@ const Post = sequelize.define('Post', {
   },
   // SEO and discovery
   hashtags: {
-    type: DataTypes.JSON,
+    type: DataTypes.JSONB,
     allowNull: true,
     defaultValue: []
   },
   mentions: {
-    type: DataTypes.JSON,
+    type: DataTypes.JSONB,
     allowNull: true,
     defaultValue: []
   },
@@ -145,11 +145,8 @@ const Post = sequelize.define('Post', {
     },
     {
       fields: ['likesCount']
-    },
-    {
-      fields: ['hashtags'], 
-      using: 'gin'
     }
+    // GIN index on hashtags tạo thủ công sau khi migrate nếu cần
   ],
   hooks: {
     beforeCreate: (post) => {

@@ -70,14 +70,26 @@ const initDatabase = async () => {
     require('../models/Like');
     require('../models/Notification');
 
-    // Sync tables — alter:true ở dev, force:false ở production
-    const syncOptions = process.env.NODE_ENV === 'production'
-      ? { alter: false }
-      : { alter: true };
+    // Production: chỉ tạo bảng nếu chưa có, không alter, không crash nếu index tồn tại
+    // Development: alter:true để tự update schema
+    if (process.env.NODE_ENV === 'production') {
+      await sequelize.sync({ force: false, alter: false });
+    } else {
+      await sequelize.sync({ alter: true });
+    }
 
-    await sequelize.sync(syncOptions);
     console.log('✅ Database synchronized');
   } catch (error) {
+    // Bỏ qua lỗi "already exists" khi serverless cold start chạy song song
+    if (
+      error.message &&
+      (error.message.includes('already exists') ||
+        error.original?.code === '42P07' ||
+        error.original?.code === '42704')
+    ) {
+      console.warn('⚠️  Schema already up to date, skipping sync error:', error.original?.routine || error.message);
+      return;
+    }
     console.error('❌ Database initialization failed:', error);
     process.exit(1);
   }
