@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="frontend/public/logo-horizontal.svg" width="420" alt="SSbLive logo" />
+
 # SSbLive
 
 **Mạng xã hội hiện đại với tone màu hồng — đã chạy thực tế trên production**

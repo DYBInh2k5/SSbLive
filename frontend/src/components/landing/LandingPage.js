@@ -158,13 +158,7 @@ const LandingPage = () => {
             animate={{ opacity: 1, x: 0 }}
             className="flex items-center gap-2"
           >
-            <div className="w-9 h-9 rounded-xl flex items-center justify-center"
-                 style={{ background: 'linear-gradient(135deg,#E91E63,#FF4081)' }}>
-              <Heart className="w-5 h-5 text-white fill-white" />
-            </div>
-            <span className="text-xl font-bold text-gradient-primary inline-flex items-center">SSbLive</span>
-            <span className="w-1.5 h-1.5 rounded-full animate-pulse-soft"
-                  style={{ background: 'linear-gradient(135deg,#E91E63,#FF4081)' }} aria-hidden="true" />
+            <Logo size="sm" />
           </motion.div>
 
           <motion.div
@@ -505,8 +499,8 @@ const LandingPage = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
           >
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white/20 backdrop-blur-sm mb-6 animate-float">
-              <Heart className="w-8 h-8 text-white fill-white" />
+            <div className="inline-flex items-center justify-center mb-6 animate-float">
+              <Logo size="xl" showWordmark={false} />
             </div>
             <h2 className="text-4xl lg:text-5xl font-extrabold text-white mb-5 drop-shadow-lg">
               Sẵn sàng tham gia SSbLive?
@@ -542,11 +536,7 @@ const LandingPage = () => {
             {/* Brand */}
             <div>
               <div className="flex items-center gap-2 mb-4">
-                <div className="w-9 h-9 rounded-xl flex items-center justify-center"
-                     style={{ background: 'linear-gradient(135deg,#E91E63,#FF4081)' }}>
-                  <Heart className="w-5 h-5 text-white fill-white" />
-                </div>
-                <span className="text-xl font-bold text-white">SSbLive</span>
+                <Logo size="sm" wordmarkClass="text-white" />
               </div>
               <p className="text-sm leading-relaxed mb-5">
                 Kết nối mọi người, chia sẻ mọi khoảnh khắc — SSbLive là mạng xã hội dành cho thế hệ mới.

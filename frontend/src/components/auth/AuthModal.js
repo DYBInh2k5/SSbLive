@@ -3,7 +3,8 @@
 import { useState, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useDispatch } from 'react-redux';
-import { FiX, FiMail, FiLock, FiUser, FiHeart } from 'react-icons/fi';
+import { FiX, FiMail, FiLock, FiUser } from 'react-icons/fi';
+import Logo from '../common/Logo';
 import { loginUser, registerUser } from '../../store/slices/authSlice';
 import { useFormValidation } from '../../hooks/useFormValidation';
 import InputField from '../common/InputField';
@@ -191,11 +192,10 @@ const AuthModal = ({ mode, onClose, onSwitchMode }) => {
           {/* Header */}
           <div className="text-center mb-8">
             <div className="inline-flex items-center gap-2 mb-4">
-              <div className="w-16 h-16 bg-gradient-primary rounded-2xl flex items-center justify-center shadow-pink">
-                <FiHeart className="w-8 h-8 text-white" />
-              </div>
+              <Logo size="lg" showWordmark={false} className="animate-float" />
             </div>
             <div className="flex items-center justify-center gap-2 mb-1">
+              <Logo size="md" showWordmark={false} className="scale-[0.55] origin-left -mr-5" aria-hidden="true" />
               <span className="text-xl font-bold text-gradient-primary">SSbLive</span>
               <span className="w-1.5 h-1.5 rounded-full animate-pulse-soft"
                     style={{ background: 'linear-gradient(135deg,#E91E63,#FF4081)' }} aria-hidden="true" />

@@ -6,7 +6,6 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Heart,
   Search,
   MessageCircle,
   Bell,
@@ -21,6 +20,7 @@ import { logoutUser } from '../../store/slices/authSlice';
 import { toggleSidebar } from '../../store/slices/uiSlice';
 import NotificationDropdown from '../notifications/NotificationDropdown';
 import Sidebar from './Sidebar';
+import Logo from '../common/Logo';
 
 const Header = () => {
   const dispatch = useDispatch();
@@ -71,16 +71,8 @@ const Header = () => {
           >
             <Menu className="w-5 h-5" />
           </button>
-          <Link href="/" className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl flex items-center justify-center"
-                 style={{ background: 'linear-gradient(135deg,#E91E63,#FF4081)' }}>
-              <Heart className="w-4 h-4 text-white fill-white" />
-            </div>
-            <span className="text-xl font-bold text-gradient-primary hidden sm:flex items-center select-none">
-              SSbLive
-              <span className="ml-0.5 w-1.5 h-1.5 rounded-full animate-pulse-soft"
-                    style={{ background: 'linear-gradient(135deg,#E91E63,#FF4081)' }} aria-hidden="true" />
-            </span>
+          <Link href="/" className="flex items-center">
+            <Logo size="sm" />
           </Link>
         </div>
 
